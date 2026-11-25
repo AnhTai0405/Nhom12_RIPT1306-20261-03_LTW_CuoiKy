@@ -539,3 +539,120 @@
     flex-wrap: wrap;
   }
 }
+
+.contracts-detail-actions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.contracts-detail-error {
+  margin: 16px 0;
+}
+
+.contracts-danger {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.contracts-danger:hover {
+  background: #b91c1c;
+}
+
+.contracts-warning {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #d97706;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.contracts-warning:hover {
+  background: #b45309;
+}
+
+.contracts-danger:disabled,
+.contracts-warning:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.contracts-confirm-danger,
+.contracts-confirm-warning {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.contracts-confirm-danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.contracts-confirm-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.contracts-confirm-danger h3,
+.contracts-confirm-warning h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.contracts-confirm-danger h3 {
+  color: #b91c1c;
+}
+
+.contracts-confirm-warning h3 {
+  color: #92400e;
+}
+
+.contracts-confirm-danger p,
+.contracts-confirm-warning p {
+  margin: 10px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.contracts-note-counter {
+  color: #64748b;
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .contracts-detail-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .contracts-detail-actions button {
+    width: 100%;
+  }
+
+  .contracts-confirm-danger,
+  .contracts-confirm-warning {
+    padding: 15px;
+  }
+
+  .contracts-confirm-danger .contracts-form-footer,
+  .contracts-confirm-warning .contracts-form-footer {
+    flex-wrap: wrap;
+  }
+}
