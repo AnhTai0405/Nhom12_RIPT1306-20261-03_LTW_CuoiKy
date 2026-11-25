@@ -1,0 +1,70 @@
+
+.error-page {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #eef2f7;
+}
+
+.error-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 40px 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+  box-sizing: border-box;
+}
+
+.error-code {
+  font-size: clamp(72px, 12vw, 110px);
+  line-height: 1.2;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.error-card h1 {
+  font-size: 26px;
+  line-height: 1.4;
+  color: #0f172a;
+  margin: 12px 0;
+}
+
+.error-card p {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.error-button {
+  display: inline-block;
+  padding: 13px 24px;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.error-button:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .error-card {
+    padding: 28px 16px;
+  }
+
+  .error-card h1 {
+    font-size: 22px;
+  }
+}
