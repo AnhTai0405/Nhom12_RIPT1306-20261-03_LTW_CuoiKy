@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 import { register, clearError } from "../../store/authSlice";
+import "../../styles/auth.css";
 
 export default function Register() {
   const dispatch = useDispatch();
@@ -20,6 +21,8 @@ export default function Register() {
   });
 
   const [localError, setLocalError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
     dispatch(clearError());
@@ -81,83 +84,123 @@ export default function Register() {
   };
 
   return (
-    <div>
-      <h1>Đăng ký tài khoản</h1>
-      <p>Tạo tài khoản người thuê trọ</p>
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="fullName">Họ và tên</label>
-          <input
-            id="fullName"
-            type="text"
-            name="fullName"
-            value={form.fullName}
-            onChange={handleChange}
-            autoComplete="name"
-            maxLength={100}
-            required
-          />
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-header">
+          <div className="auth-icon">⌂</div>
+          <h1>Đăng ký tài khoản</h1>
+          <p>Tạo tài khoản người thuê trọ</p>
         </div>
 
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            autoComplete="email"
-            required
-          />
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="fullName">Họ và tên</label>
+            <input
+              id="fullName"
+              type="text"
+              name="fullName"
+              placeholder="Nhập họ và tên"
+              value={form.fullName}
+              onChange={handleChange}
+              autoComplete="name"
+              maxLength={100}
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="Nhập địa chỉ email"
+              value={form.email}
+              onChange={handleChange}
+              autoComplete="email"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="password">Mật khẩu</label>
+
+            <div className="auth-password">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Ít nhất 8 ký tự"
+                value={form.password}
+                onChange={handleChange}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+
+              <button
+                type="button"
+                className="auth-toggle"
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? "Ẩn" : "Hiện"}
+              </button>
+            </div>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="confirmPassword">
+              Xác nhận mật khẩu
+            </label>
+
+            <div className="auth-password">
+              <input
+                id="confirmPassword"
+                type={showConfirm ? "text" : "password"}
+                name="confirmPassword"
+                placeholder="Nhập lại mật khẩu"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                autoComplete="new-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="auth-toggle"
+                aria-pressed={showConfirm}
+                onClick={() => setShowConfirm(!showConfirm)}
+              >
+                {showConfirm ? "Ẩn" : "Hiện"}
+              </button>
+            </div>
+          </div>
+
+          {(localError || error) && (
+            <p className="auth-error" role="alert">
+              {localError || error}
+            </p>
+          )}
+
+          <button
+            className="auth-submit"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Đang đăng ký..." : "Đăng ký"}
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          Đã có tài khoản?{" "}
+          <Link to="/login">Đăng nhập ngay</Link>
+
+          <Link className="auth-back" to="/">
+            Về trang chủ
+          </Link>
         </div>
-
-        <div>
-          <label htmlFor="password">Mật khẩu</label>
-          <input
-            id="password"
-            type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="confirmPassword">
-            Xác nhận mật khẩu
-          </label>
-          <input
-            id="confirmPassword"
-            type="password"
-            name="confirmPassword"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            autoComplete="new-password"
-            required
-          />
-        </div>
-
-        {(localError || error) && (
-          <p role="alert" style={{ color: "red" }}>
-            {localError || error}
-          </p>
-        )}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Đang đăng ký..." : "Đăng ký"}
-        </button>
-      </form>
-
-      <p>
-        Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
-      </p>
-
-      <Link to="/">Về trang chủ</Link>
+      </div>
     </div>
   );
 }
