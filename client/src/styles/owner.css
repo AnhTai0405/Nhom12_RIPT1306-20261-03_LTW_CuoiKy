@@ -510,3 +510,48 @@
   object-fit: cover;
   display: block;
 }
+
+/* Pagination */
+.owner-pagination {
+  padding: 14px 16px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.owner-pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: #475569;
+  flex-wrap: wrap;
+}
+
+.owner-pagination-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-input-compact {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.owner-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.owner-pagination-ellipsis {
+  padding: 0 4px;
+  color: #64748b;
+}

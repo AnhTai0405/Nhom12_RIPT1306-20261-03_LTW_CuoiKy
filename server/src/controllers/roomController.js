@@ -22,11 +22,13 @@ const handleControllerError = (res, error, fallbackMessage) => {
 // GET /api/rooms
 const getRooms = async (req, res) => {
   try {
-    const rooms = await roomService.listOwnerRooms(req.user._id, req.query);
+    const result = await roomService.listOwnerRooms(req.user._id, req.query);
     return res.status(200).json({
       success: true,
       message: "Lấy danh sách phòng trọ thành công",
-      data: rooms,
+      data: result.rooms,
+      pagination: result.pagination,
+      summary: result.summary,
     });
   } catch (error) {
     return handleControllerError(

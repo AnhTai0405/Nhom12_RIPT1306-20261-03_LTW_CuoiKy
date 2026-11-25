@@ -9,6 +9,15 @@ const Maintenance = require("../models/Maintenance");
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 const ALLOWED_STATUSES = ["available", "occupied", "maintenance"];
 
+const SORT_OPTIONS = {
+  newest: { createdAt: -1, _id: -1 },
+  price_asc: { price: 1, roomNumber: 1 },
+  price_desc: { price: -1, roomNumber: 1 },
+  area_asc: { area: 1, roomNumber: 1 },
+  area_desc: { area: -1, roomNumber: 1 },
+  room_asc: { roomNumber: 1, _id: 1 },
+};
+
 const createHttpError = (status, message, errors = null) => {
   const err = new Error(message);
   err.status = status;
@@ -23,12 +32,25 @@ const isValidObjectId = (id) =>
   OBJECT_ID_REGEX.test(id) &&
   mongoose.Types.ObjectId.isValid(id);
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const parseFiniteNumber = (value) => {
   if (typeof value === "boolean" || value === null || value === "") {
     return NaN;
   }
   const num = Number(value);
   return Number.isFinite(num) ? num : NaN;
+};
+
+const parsePositiveInt = (value, fallback, { min = 1, max = 100 } = {}) => {
+  if (value === undefined || value === null || value === "") {
+    return fallback;
+  }
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < min) {
+    return NaN;
+  }
+  return Math.min(num, max);
 };
 
 const validateMeterObject = (meterObj, fieldLabel) => {
@@ -78,7 +100,10 @@ const validateRoomPayload = (rawBody, { isUpdate = false } = {}) => {
   }
 
   if (!isUpdate || body.roomNumber !== undefined) {
-    if (typeof body.roomNumber !== "string" || body.roomNumber.trim().length < 1) {
+    if (
+      typeof body.roomNumber !== "string" ||
+      body.roomNumber.trim().length < 1
+    ) {
       errors.roomNumber = "Số phòng không được để trống";
     } else if (body.roomNumber.trim().length > 30) {
       errors.roomNumber = "Số phòng không vượt quá 30 ký tự";
@@ -107,7 +132,12 @@ const validateRoomPayload = (rawBody, { isUpdate = false } = {}) => {
 
   if (body.floor !== undefined) {
     const floor = parseFiniteNumber(body.floor);
-    if (Number.isNaN(floor) || !Number.isInteger(floor) || floor < 0 || floor > 100) {
+    if (
+      Number.isNaN(floor) ||
+      !Number.isInteger(floor) ||
+      floor < 0 ||
+      floor > 100
+    ) {
       errors.floor = "Tầng phải là số nguyên từ 0 đến 100";
     } else {
       data.floor = floor;
@@ -172,7 +202,6 @@ const validateRoomPayload = (rawBody, { isUpdate = false } = {}) => {
     data.images = [];
   }
 
-  // Sẵn sàng tương thích khi A bổ sung initialMeterReading vào Room schema theo V3
   if (body.initialMeterReading !== undefined) {
     const meterResult = validateMeterObject(
       body.initialMeterReading,
@@ -185,7 +214,11 @@ const validateRoomPayload = (rawBody, { isUpdate = false } = {}) => {
     }
   }
 
-  if (isUpdate && Object.keys(data).length === 0 && Object.keys(errors).length === 0) {
+  if (
+    isUpdate &&
+    Object.keys(data).length === 0 &&
+    Object.keys(errors).length === 0
+  ) {
     throw createHttpError(400, "Không có trường dữ liệu hợp lệ để cập nhật");
   }
 
@@ -238,27 +271,135 @@ const findOwnedRoomOrThrow = async (roomId, ownerId) => {
 };
 
 const listOwnerRooms = async (ownerId, query = {}) => {
-  const filter = {};
+  const page = parsePositiveInt(query.page, 1, { min: 1, max: 10000 });
+  const limit = parsePositiveInt(query.limit, 10, { min: 1, max: 100 });
+
+  if (Number.isNaN(page) || Number.isNaN(limit)) {
+    throw createHttpError(400, "Tham số phân trang page hoặc limit không hợp lệ");
+  }
+
+  const sortKey = query.sort || "newest";
+  const sortSpec = SORT_OPTIONS[sortKey];
+  if (!sortSpec) {
+    throw createHttpError(400, "Tham số sắp xếp sort không hợp lệ");
+  }
+
+  const ownerBuildings = await Building.find({ ownerId }).select("_id").lean();
+  const ownerBuildingIds = ownerBuildings.map((b) => b._id);
+
+  if (ownerBuildingIds.length === 0) {
+    return {
+      rooms: [],
+      pagination: {
+        page: 1,
+        limit,
+        totalItems: 0,
+        totalPages: 0,
+      },
+      summary: {
+        total: 0,
+        available: 0,
+        occupied: 0,
+        maintenance: 0,
+      },
+    };
+  }
+
+  const filter = {
+    buildingId: { $in: ownerBuildingIds },
+  };
 
   if (query.buildingId) {
     await verifyBuildingOwnership(query.buildingId, ownerId);
-    filter.buildingId = query.buildingId;
-  } else {
-    const ownerBuildings = await Building.find({ ownerId })
-      .select("_id")
-      .lean();
-
-    if (ownerBuildings.length === 0) {
-      return [];
-    }
-
-    filter.buildingId = { $in: ownerBuildings.map((b) => b._id) };
+    filter.buildingId = new mongoose.Types.ObjectId(query.buildingId);
   }
 
-  return Room.find(filter)
+  if (query.status) {
+    if (!ALLOWED_STATUSES.includes(query.status)) {
+      throw createHttpError(400, "Trạng thái lọc không hợp lệ");
+    }
+    filter.status = query.status;
+  }
+
+  const hasMinPrice = query.minPrice !== undefined && query.minPrice !== "";
+  const hasMaxPrice = query.maxPrice !== undefined && query.maxPrice !== "";
+  if (hasMinPrice || hasMaxPrice) {
+    const priceFilter = {};
+    let minVal = null;
+    let maxVal = null;
+
+    if (hasMinPrice) {
+      minVal = parseFiniteNumber(query.minPrice);
+      if (Number.isNaN(minVal) || minVal < 0) {
+        throw createHttpError(400, "Giá tối thiểu phải là số không âm");
+      }
+      priceFilter.$gte = minVal;
+    }
+
+    if (hasMaxPrice) {
+      maxVal = parseFiniteNumber(query.maxPrice);
+      if (Number.isNaN(maxVal) || maxVal < 0) {
+        throw createHttpError(400, "Giá tối đa phải là số không âm");
+      }
+      priceFilter.$lte = maxVal;
+    }
+
+    if (minVal !== null && maxVal !== null && minVal > maxVal) {
+      throw createHttpError(400, "Giá tối thiểu không được lớn hơn giá tối đa");
+    }
+
+    filter.price = priceFilter;
+  }
+
+  const keyword = typeof query.q === "string" ? query.q.trim() : "";
+  if (keyword) {
+    const safeRegex = new RegExp(escapeRegex(keyword), "i");
+    filter.$or = [{ roomNumber: safeRegex }, { description: safeRegex }];
+  }
+
+  const [totalItems, statusBuckets] = await Promise.all([
+    Room.countDocuments(filter),
+    Room.aggregate([
+      { $match: { buildingId: { $in: ownerBuildingIds } } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const totalPages = totalItems > 0 ? Math.ceil(totalItems / limit) : 0;
+  const safePage = totalPages > 0 ? Math.min(page, totalPages) : 1;
+  const skip = (safePage - 1) * limit;
+
+  const rooms = await Room.find(filter)
     .populate("buildingId", "name address electricityPrice waterPrice isActive")
-    .sort({ createdAt: -1, _id: -1 })
+    .sort(sortSpec)
+    .skip(skip)
+    .limit(limit)
     .lean();
+
+  const summary = {
+    total: 0,
+    available: 0,
+    occupied: 0,
+    maintenance: 0,
+  };
+
+  for (const bucket of statusBuckets) {
+    summary.total += bucket.count;
+    if (Object.prototype.hasOwnProperty.call(summary, bucket._id)) {
+      summary[bucket._id] = bucket.count;
+    }
+  }
+
+  return {
+    rooms,
+    pagination: {
+      page: safePage,
+      limit,
+      totalItems,
+      totalPages,
+    },
+    summary,
+  };
 };
 
 const getOwnerRoomById = async (ownerId, roomId) => {
@@ -320,7 +461,10 @@ const updateOwnerRoom = async (ownerId, roomId, rawBody) => {
   );
 
   if (data.status !== undefined) {
-    if ((room.status === "occupied" || hasActiveContract) && data.status !== "occupied") {
+    if (
+      (room.status === "occupied" || hasActiveContract) &&
+      data.status !== "occupied"
+    ) {
       throw createHttpError(
         409,
         "Không thể đổi trạng thái phòng đang có hợp đồng hiệu lực; hãy kết thúc hợp đồng trước"
@@ -401,15 +545,20 @@ const deleteOwnerRoom = async (ownerId, roomId) => {
   const room = await findOwnedRoomOrThrow(roomId, ownerId);
 
   if (room.status === "occupied") {
-    throw createHttpError(409, "Không thể xóa phòng đang ở trạng thái đang thuê");
+    throw createHttpError(
+      409,
+      "Không thể xóa phòng đang ở trạng thái đang thuê"
+    );
   }
 
-  const [hasContract, hasInvoice, hasMeter, hasMaintenance] = await Promise.all([
-    Contract.exists({ roomId: room._id }),
-    Invoice.exists({ roomId: room._id }),
-    MeterReading.exists({ roomId: room._id }),
-    Maintenance.exists({ roomId: room._id }),
-  ]);
+  const [hasContract, hasInvoice, hasMeter, hasMaintenance] = await Promise.all(
+    [
+      Contract.exists({ roomId: room._id }),
+      Invoice.exists({ roomId: room._id }),
+      MeterReading.exists({ roomId: room._id }),
+      Maintenance.exists({ roomId: room._id }),
+    ]
+  );
 
   const blockers = [];
   if (hasContract) blockers.push("hợp đồng");

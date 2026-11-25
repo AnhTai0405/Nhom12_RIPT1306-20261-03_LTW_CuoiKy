@@ -3,25 +3,44 @@ import { Link } from "react-router-dom";
 import buildingApi from "../../api/buildingApi";
 import roomApi from "../../api/roomApi";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
+import Pagination from "../../components/common/Pagination";
 import RoomFilters from "../../components/owner/RoomFilters";
 import RoomForm from "../../components/owner/RoomForm";
 import RoomTable from "../../components/owner/RoomTable";
+import useFetch from "../../hooks/useFetch";
 import "../../styles/owner.css";
 
 const INITIAL_FILTERS = {
   q: "",
   buildingId: "",
   status: "",
+  minPrice: "",
+  maxPrice: "",
+  sort: "newest",
+};
+
+const INITIAL_ROOMS_PAYLOAD = {
+  rooms: [],
+  pagination: {
+    page: 1,
+    limit: 8,
+    totalItems: 0,
+    totalPages: 0,
+  },
+  summary: {
+    total: 0,
+    available: 0,
+    occupied: 0,
+    maintenance: 0,
+  },
 };
 
 export default function Rooms() {
-  const [rooms, setRooms] = useState([]);
-  const [buildings, setBuildings] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(8);
   const [feedback, setFeedback] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
 
   // Form modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -35,87 +54,110 @@ export default function Rooms() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  const handleReload = useCallback(() => {
-    setLoading(true);
-    setError("");
-    setReloadKey((prev) => prev + 1);
-  }, []);
-
   useEffect(() => {
-    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setDebouncedQuery(filters.q.trim());
+      setPage(1);
+    }, 350);
 
-    const loadData = async () => {
-      try {
-        const [roomsRes, buildingsRes] = await Promise.all([
-          roomApi.getAll({}, { signal: controller.signal }),
-          buildingApi.getAll({ signal: controller.signal }),
-        ]);
+    return () => clearTimeout(timer);
+  }, [filters.q]);
 
-        setRooms(roomsRes.data?.data ?? []);
-        setBuildings(buildingsRes.data?.data ?? []);
-        setError("");
-      } catch (err) {
-        if (err.code === "ERR_CANCELED" || err.name === "CanceledError") {
-          return;
-        }
-        setError(
-          err.response?.data?.message ||
-            "Không thể tải danh sách phòng trọ. Vui lòng thử lại."
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
+  const queryParams = useMemo(() => {
+    const params = {
+      page,
+      limit,
+      sort: filters.sort,
     };
 
-    loadData();
-    return () => controller.abort();
-  }, [reloadKey]);
+    if (debouncedQuery) params.q = debouncedQuery;
+    if (filters.buildingId) params.buildingId = filters.buildingId;
+    if (filters.status) params.status = filters.status;
+    if (filters.minPrice !== "") params.minPrice = filters.minPrice;
+    if (filters.maxPrice !== "") params.maxPrice = filters.maxPrice;
+
+    return params;
+  }, [
+    page,
+    limit,
+    filters.sort,
+    filters.buildingId,
+    filters.status,
+    filters.minPrice,
+    filters.maxPrice,
+    debouncedQuery,
+  ]);
+
+  const requestKey = useMemo(() => JSON.stringify(queryParams), [queryParams]);
+
+  const fetchRooms = useCallback(
+    async (signal) => {
+      const response = await roomApi.getAll(queryParams, { signal });
+      return {
+        rooms: response.data?.data ?? [],
+        pagination: response.data?.pagination ?? INITIAL_ROOMS_PAYLOAD.pagination,
+        summary: response.data?.summary ?? INITIAL_ROOMS_PAYLOAD.summary,
+      };
+    },
+    [queryParams]
+  );
+
+  const fetchBuildings = useCallback(async (signal) => {
+    const response = await buildingApi.getAll({ signal });
+    return response.data?.data ?? [];
+  }, []);
+
+  const {
+    data: roomResult,
+    loading,
+    error,
+    refetch: refetchRooms,
+  } = useFetch(fetchRooms, {
+    requestKey,
+    initialData: INITIAL_ROOMS_PAYLOAD,
+  });
+
+  const { data: buildings, loading: buildingsLoading } = useFetch(
+    fetchBuildings,
+    {
+      requestKey: "owner-buildings",
+      initialData: [],
+    }
+  );
+
+  const rooms = roomResult?.rooms ?? [];
+  const pagination = roomResult?.pagination ?? INITIAL_ROOMS_PAYLOAD.pagination;
+  const summary = roomResult?.summary ?? INITIAL_ROOMS_PAYLOAD.summary;
+
+  const hasActiveFilters =
+    Boolean(debouncedQuery) ||
+    Boolean(filters.buildingId) ||
+    Boolean(filters.status) ||
+    filters.minPrice !== "" ||
+    filters.maxPrice !== "" ||
+    filters.sort !== "newest";
 
   const handleFilterChange = useCallback((field, value) => {
     setFilters((prev) => ({
       ...prev,
       [field]: value,
     }));
+
+    if (field !== "q") {
+      setPage(1);
+    }
   }, []);
 
   const handleResetFilters = useCallback(() => {
     setFilters(INITIAL_FILTERS);
+    setDebouncedQuery("");
+    setPage(1);
   }, []);
 
-  const filteredRooms = useMemo(() => {
-    const keyword = filters.q.trim().toLowerCase();
-
-    return rooms.filter((room) => {
-      if (
-        filters.buildingId &&
-        room.buildingId?._id !== filters.buildingId
-      ) {
-        return false;
-      }
-
-      if (filters.status && room.status !== filters.status) {
-        return false;
-      }
-
-      if (keyword) {
-        const matchNumber = room.roomNumber?.toLowerCase().includes(keyword);
-        const matchDesc = room.description?.toLowerCase().includes(keyword);
-        if (!matchNumber && !matchDesc) return false;
-      }
-
-      return true;
-    });
-  }, [rooms, filters]);
-
-  const summary = useMemo(() => {
-    const total = rooms.length;
-    const available = rooms.filter((r) => r.status === "available").length;
-    const occupied = rooms.filter((r) => r.status === "occupied").length;
-    const maintenance = rooms.filter((r) => r.status === "maintenance").length;
-    return { total, available, occupied, maintenance };
-  }, [rooms]);
+  const handleLimitChange = useCallback((nextLimit) => {
+    setLimit(nextLimit);
+    setPage(1);
+  }, []);
 
   const handleOpenCreate = () => {
     setEditingRoom(null);
@@ -148,17 +190,15 @@ export default function Rooms() {
       if (editingRoom?._id) {
         const response = await roomApi.update(editingRoom._id, payload);
         const updated = response.data.data;
-        setRooms((prev) =>
-          prev.map((item) => (item._id === updated._id ? updated : item))
-        );
         setFeedback(`Đã cập nhật phòng "${updated.roomNumber}".`);
       } else {
         const response = await roomApi.create(payload);
         const created = response.data.data;
-        setRooms((prev) => [created, ...prev]);
+        setPage(1);
         setFeedback(`Đã tạo phòng "${created.roomNumber}".`);
       }
       handleCloseForm();
+      refetchRooms();
     } catch (err) {
       setFormError(
         err.response?.data?.message || "Lưu thông tin phòng thất bại."
@@ -188,11 +228,9 @@ export default function Rooms() {
 
     try {
       await roomApi.remove(deletingTarget._id);
-      setRooms((prev) =>
-        prev.filter((item) => item._id !== deletingTarget._id)
-      );
       setFeedback(`Đã xóa phòng "${deletingTarget.roomNumber}".`);
       handleCloseDelete();
+      refetchRooms();
     } catch (err) {
       setDeleteError(
         err.response?.data?.message || "Không thể xóa phòng trọ này."
@@ -210,7 +248,7 @@ export default function Rooms() {
             Quản lý phòng trọ
           </h1>
           <p className="owner-page-subtitle">
-            Quản lý giá thuê, diện tích, trạng thái phòng và thông tin chi tiết từng phòng.
+            Lọc nhanh theo dãy trọ, trạng thái, khoảng giá và quản lý từng phòng.
           </p>
         </div>
 
@@ -219,7 +257,7 @@ export default function Rooms() {
             type="button"
             className="btn btn-secondary"
             disabled={loading}
-            onClick={handleReload}
+            onClick={refetchRooms}
           >
             Tải lại
           </button>
@@ -253,7 +291,7 @@ export default function Rooms() {
         </article>
       </div>
 
-      {!loading && buildings.length === 0 && (
+      {!buildingsLoading && buildings.length === 0 && (
         <div className="owner-alert owner-alert-error">
           <span>
             Bạn chưa có dãy trọ nào. Hãy tạo ít nhất 1 dãy trọ trước khi thêm phòng.
@@ -284,7 +322,7 @@ export default function Rooms() {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={handleReload}
+            onClick={refetchRooms}
           >
             Thử lại
           </button>
@@ -304,39 +342,52 @@ export default function Rooms() {
             <p>Đang tải danh sách phòng trọ...</p>
           </div>
         ) : rooms.length === 0 ? (
-          <div className="owner-state-box">
-            <h3>Chưa có phòng trọ nào</h3>
-            <p>
-              Thêm phòng đầu tiên để bắt đầu quản lý giá thuê, điện nước và hợp đồng.
-            </p>
-            {buildings.length > 0 && (
+          hasActiveFilters ? (
+            <div className="owner-state-box">
+              <h3>Không tìm thấy phòng phù hợp</h3>
+              <p>Thử điều chỉnh từ khóa, khoảng giá hoặc xóa bộ lọc hiện tại.</p>
               <button
                 type="button"
-                className="btn btn-primary"
-                onClick={handleOpenCreate}
+                className="btn btn-secondary"
+                onClick={handleResetFilters}
               >
-                + Thêm phòng đầu tiên
+                Xóa bộ lọc
               </button>
-            )}
-          </div>
-        ) : filteredRooms.length === 0 ? (
-          <div className="owner-state-box">
-            <h3>Không tìm thấy phòng phù hợp</h3>
-            <p>Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc.</p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleResetFilters}
-            >
-              Xóa bộ lọc
-            </button>
-          </div>
+            </div>
+          ) : (
+            <div className="owner-state-box">
+              <h3>Chưa có phòng trọ nào</h3>
+              <p>
+                Thêm phòng đầu tiên để bắt đầu quản lý giá thuê, điện nước và hợp đồng.
+              </p>
+              {buildings.length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleOpenCreate}
+                >
+                  + Thêm phòng đầu tiên
+                </button>
+              )}
+            </div>
+          )
         ) : (
-          <RoomTable
-            rooms={filteredRooms}
-            onEdit={handleOpenEdit}
-            onDelete={handleOpenDelete}
-          />
+          <>
+            <RoomTable
+              rooms={rooms}
+              onEdit={handleOpenEdit}
+              onDelete={handleOpenDelete}
+            />
+            <Pagination
+              page={pagination.page}
+              limit={pagination.limit}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              disabled={loading}
+              onPageChange={setPage}
+              onLimitChange={handleLimitChange}
+            />
+          </>
         )}
       </div>
 
