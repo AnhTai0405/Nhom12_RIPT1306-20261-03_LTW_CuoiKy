@@ -6,6 +6,7 @@ import Login from "../pages/guest/Login";
 import Register from "../pages/guest/Register";
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
+import Tenants from "../pages/owner/Tenants";
 import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 
@@ -47,10 +48,7 @@ export default function AppRoutes() {
             element={<Placeholder title="Quản lý phòng trọ" />}
           />
 
-          <Route
-            path="tenants"
-            element={<Placeholder title="Quản lý người thuê" />}
-          />
+          <Route path="tenants" element={<Tenants />} />
 
           <Route
             path="contracts"
