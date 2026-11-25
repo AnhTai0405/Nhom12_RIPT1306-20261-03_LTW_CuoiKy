@@ -65,7 +65,9 @@ export default function Login() {
           {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>
       </form>
-
+        <p>
+  Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
+        </p>
       <Link to="/">Về trang chủ</Link>
     </div>
   );

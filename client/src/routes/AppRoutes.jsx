@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Home from "../pages/guest/Home";
 import Login from "../pages/guest/Login";
+import Register from "../pages/guest/Register";
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
 
@@ -27,6 +28,7 @@ export default function AppRoutes() {
       <Route element={<GuestLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
       </Route>
 
       {/* OWNER */}
