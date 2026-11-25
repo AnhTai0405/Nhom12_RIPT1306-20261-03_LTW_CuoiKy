@@ -1,6 +1,23 @@
+
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import authApi from "../api/authApi";
 
+// Đăng ký tài khoản
+export const register = createAsyncThunk(
+  "auth/register",
+  async (data, { rejectWithValue }) => {
+    try {
+      const response = await authApi.register(data);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Đăng ký thất bại"
+      );
+    }
+  }
+);
+
+// Đăng nhập
 export const login = createAsyncThunk(
   "auth/login",
   async (data, { rejectWithValue }) => {
@@ -15,6 +32,7 @@ export const login = createAsyncThunk(
   }
 );
 
+// Lấy thông tin người dùng
 export const getMe = createAsyncThunk(
   "auth/getMe",
   async (_, { rejectWithValue }) => {
@@ -23,7 +41,8 @@ export const getMe = createAsyncThunk(
       return response.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Phiên đăng nhập không hợp lệ"
+        error.response?.data?.message ||
+          "Phiên đăng nhập không hợp lệ"
       );
     }
   }
@@ -54,6 +73,28 @@ const authSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
+
+      // REGISTER
+      .addCase(register.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(register.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.error = null;
+
+        localStorage.setItem("token", action.payload.token);
+      })
+
+      .addCase(register.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // LOGIN
       .addCase(login.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -63,6 +104,7 @@ const authSlice = createSlice({
         state.loading = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
+        state.error = null;
 
         localStorage.setItem("token", action.payload.token);
       })
@@ -72,6 +114,7 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
+      // GET ME
       .addCase(getMe.pending, (state) => {
         state.loading = true;
       })
@@ -79,6 +122,7 @@ const authSlice = createSlice({
       .addCase(getMe.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
+        state.error = null;
       })
 
       .addCase(getMe.rejected, (state, action) => {
