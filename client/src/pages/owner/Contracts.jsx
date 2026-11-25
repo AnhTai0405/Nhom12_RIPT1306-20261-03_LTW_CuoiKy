@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useMemo } from "react";
+import CreateContractModal from "../../components/contracts/CreateContractModal";
 import contractApi from "../../api/contractApi";
 import "../../styles/contracts.css";
 
@@ -27,6 +28,8 @@ export default function Contracts() {
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const loadContracts = async () => {
     setLoading(true);
@@ -96,6 +99,14 @@ export default function Contracts() {
     });
   }, [contracts, keyword, status]);
 
+  const handleCreateSuccess = () => {
+    setShowCreate(false);
+    setSuccessMessage("Tạo hợp đồng thành công!");
+    setKeyword("");
+    setStatus("all");
+    loadContracts();
+  };
+
   return (
     <div className="contracts-page">
       <div className="contracts-heading">
@@ -109,14 +120,34 @@ export default function Contracts() {
         <div className="contracts-heading-actions">
           <button
             type="button"
-            className="contracts-primary"
+            className="contracts-secondary"
             onClick={loadContracts}
             disabled={loading}
           >
             Làm mới
           </button>
+
+          <button
+            type="button"
+            className="contracts-primary"
+            onClick={() => {
+              setSuccessMessage("");
+              setShowCreate(true);
+            }}
+          >
+            + Tạo hợp đồng
+          </button>
         </div>
       </div>
+
+      {successMessage && (
+        <div
+          className="contracts-success"
+          role="status"
+        >
+          {successMessage}
+        </div>
+      )}
 
       <div className="contracts-stats">
         <div className="contracts-stat">
@@ -163,15 +194,19 @@ export default function Contracts() {
             <option value="all">
               Tất cả trạng thái
             </option>
+
             <option value="pending">
               Chờ hiệu lực
             </option>
+
             <option value="active">
               Đang hiệu lực
             </option>
+
             <option value="expired">
               Hết hạn
             </option>
+
             <option value="terminated">
               Đã kết thúc
             </option>
@@ -183,7 +218,10 @@ export default function Contracts() {
             Đang tải danh sách hợp đồng...
           </div>
         ) : error ? (
-          <div className="contracts-error" role="alert">
+          <div
+            className="contracts-error"
+            role="alert"
+          >
             <p>{error}</p>
 
             <button
@@ -285,6 +323,13 @@ export default function Contracts() {
           </div>
         )}
       </div>
+
+      {showCreate && (
+        <CreateContractModal
+          onClose={() => setShowCreate(false)}
+          onSuccess={handleCreateSuccess}
+        />
+      )}
     </div>
   );
 }
