@@ -16,3 +16,9 @@ export const getPublicRooms = async (params = {}, options = {}) => {
   });
   return data;
 };
+export const getPublicRoomById = async (id, options = {}) => {
+  const { data } = await axiosClient.get(`/public/rooms/${id}`, {
+    signal: options.signal,
+  });
+  return data;
+};

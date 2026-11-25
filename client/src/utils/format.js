@@ -16,3 +16,8 @@ const toUrl = (image) => {
 
 export const getFirstImageUrl = (images) =>
   Array.isArray(images) ? toUrl(images[0]) : toUrl(images);
+// Trả về mảng URL ảnh (chấp nhận mảng chuỗi, mảng { url } hoặc một chuỗi đơn)
+export const getImageUrls = (images) => {
+  const list = Array.isArray(images) ? images : [images];
+  return list.map(toUrl).filter(Boolean);
+};
