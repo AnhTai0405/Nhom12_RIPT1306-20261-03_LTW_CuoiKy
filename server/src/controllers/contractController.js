@@ -5,6 +5,14 @@ const Building = require("../models/Building");
 const Room = require("../models/Room");
 const User = require("../models/User");
 
+const isValidId = (id) => {
+  return (
+    typeof id === "string" &&
+    /^[a-fA-F0-9]{24}$/.test(id) &&
+    mongoose.isValidObjectId(id)
+  );
+};
+
 const populateContract = (query, ownerId) => {
   return query
     .populate({
@@ -47,7 +55,7 @@ const getContracts = async (req, res) => {
       "terminated",
     ];
 
-    if (status) {
+    if (status !== undefined) {
       if (!validStatuses.includes(status)) {
         return res.status(400).json({
           success: false,
@@ -58,8 +66,8 @@ const getContracts = async (req, res) => {
       filter.status = status;
     }
 
-    if (roomId) {
-      if (!mongoose.isValidObjectId(roomId)) {
+    if (roomId !== undefined) {
+      if (!isValidId(roomId)) {
         return res.status(400).json({
           success: false,
           message: "ID phòng không hợp lệ",
@@ -69,8 +77,8 @@ const getContracts = async (req, res) => {
       filter.roomId = roomId;
     }
 
-    if (tenantId) {
-      if (!mongoose.isValidObjectId(tenantId)) {
+    if (tenantId !== undefined) {
+      if (!isValidId(tenantId)) {
         return res.status(400).json({
           success: false,
           message: "ID người thuê không hợp lệ",
@@ -106,7 +114,7 @@ const getContractById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
+    if (!isValidId(id)) {
       return res.status(400).json({
         success: false,
         message: "ID hợp đồng không hợp lệ",
@@ -143,7 +151,6 @@ const getContractById = async (req, res) => {
   }
 };
 
-
 const createContract = async (req, res) => {
   let session;
 
@@ -151,6 +158,7 @@ const createContract = async (req, res) => {
     const {
       roomId,
       tenantId,
+      tenantEmail,
       startDate,
       endDate,
       monthlyRent,
@@ -160,15 +168,22 @@ const createContract = async (req, res) => {
 
     const ownerId = req.user._id;
 
+    const validTenantId = isValidId(tenantId);
+
+    const validTenantEmail =
+      typeof tenantEmail === "string" &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        tenantEmail.trim()
+      );
+
     if (
-      typeof roomId !== "string" ||
-      typeof tenantId !== "string" ||
-      !mongoose.isValidObjectId(roomId) ||
-      !mongoose.isValidObjectId(tenantId)
+      !isValidId(roomId) ||
+      (!validTenantId && !validTenantEmail) ||
+      (tenantId !== undefined && tenantEmail !== undefined)
     ) {
       return res.status(400).json({
         success: false,
-        message: "ID phòng hoặc người thuê không hợp lệ",
+        message: "Thông tin phòng hoặc người thuê không hợp lệ",
       });
     }
 
@@ -224,8 +239,12 @@ const createContract = async (req, res) => {
     let contract;
 
     await session.withTransaction(async () => {
+      const tenantFilter = validTenantId
+        ? { _id: tenantId }
+        : { email: tenantEmail.trim().toLowerCase() };
+
       const tenant = await User.findOne({
-        _id: tenantId,
+        ...tenantFilter,
         role: "tenant",
         isActive: true,
       }).session(session);
@@ -234,7 +253,9 @@ const createContract = async (req, res) => {
         fail(404, "Không tìm thấy người thuê hợp lệ");
       }
 
-      const room = await Room.findById(roomId).session(session);
+      const room = await Room.findById(roomId).session(
+        session
+      );
 
       if (!room) {
         fail(404, "Không tìm thấy phòng trọ");
@@ -287,7 +308,7 @@ const createContract = async (req, res) => {
           {
             ownerId,
             roomId,
-            tenantId,
+            tenantId: tenant._id,
             startDate: start,
             endDate: end,
             monthlyRent,
@@ -335,7 +356,6 @@ const createContract = async (req, res) => {
   }
 };
 
-
 const updateContract = async (req, res) => {
   let session;
 
@@ -344,7 +364,7 @@ const updateContract = async (req, res) => {
     const ownerId = req.user._id;
     const body = req.body || {};
 
-    if (!mongoose.isValidObjectId(id)) {
+    if (!isValidId(id)) {
       return res.status(400).json({
         success: false,
         message: "ID hợp đồng không hợp lệ",
@@ -425,7 +445,10 @@ const updateContract = async (req, res) => {
           ["expired", "terminated"].includes(body.status) &&
           fields.length !== 1
         ) {
-          fail(400, "Không thể kết thúc và chỉnh sửa cùng lúc");
+          fail(
+            400,
+            "Không thể kết thúc và chỉnh sửa cùng lúc"
+          );
         }
       }
 
@@ -442,7 +465,10 @@ const updateContract = async (req, res) => {
           endDate <= contract.endDate ||
           endDate <= new Date()
         ) {
-          fail(400, "Ngày gia hạn phải sau ngày kết thúc hiện tại");
+          fail(
+            400,
+            "Ngày gia hạn phải sau ngày kết thúc hiện tại"
+          );
         }
 
         contract.endDate = endDate;
@@ -513,7 +539,10 @@ const updateContract = async (req, res) => {
             {
               $set: { status: "available" },
             },
-            { session, runValidators: true }
+            {
+              session,
+              runValidators: true,
+            }
           );
         }
       }
@@ -547,9 +576,51 @@ const updateContract = async (req, res) => {
   }
 };
 
+const getContractOptions = async (req, res) => {
+  try {
+    const ownerId = req.user._id;
+
+    const buildings = await Building.find({
+      ownerId,
+      isActive: true,
+    })
+      .select("name address")
+      .lean();
+
+    const buildingIds = buildings.map(
+      (building) => building._id
+    );
+
+    const rooms = await Room.find({
+      buildingId: { $in: buildingIds },
+      status: "available",
+    })
+      .select("roomNumber floor area price buildingId")
+      .populate("buildingId", "name address")
+      .sort({ roomNumber: 1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      message: "Lấy dữ liệu tạo hợp đồng thành công",
+      data: {
+        rooms,
+      },
+    });
+  } catch (error) {
+    console.error(error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Không thể tải dữ liệu tạo hợp đồng",
+    });
+  }
+};
+
 module.exports = {
   getContracts,
   getContractById,
   createContract,
   updateContract,
+  getContractOptions,
 };

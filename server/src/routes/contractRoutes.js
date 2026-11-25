@@ -6,6 +6,7 @@ const {
   getContractById,
   createContract,
   updateContract,
+  getContractOptions,
 } = require("../controllers/contractController");
 
 const { protect } = require("../middlewares/authMiddleware");
@@ -17,6 +18,7 @@ router.use(protect);
 router.use(authorize("owner"));
 
 router.get("/", getContracts);
+router.get("/options", getContractOptions);
 router.get("/:id", getContractById);
 router.post("/", createContract);
 router.put("/:id", updateContract);
