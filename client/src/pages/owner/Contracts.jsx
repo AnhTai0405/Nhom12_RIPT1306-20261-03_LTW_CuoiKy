@@ -1,6 +1,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import CreateContractModal from "../../components/contracts/CreateContractModal";
+import ContractDetailModal from "../../components/contracts/ContractDetailModal";
 import contractApi from "../../api/contractApi";
 import "../../styles/contracts.css";
 
@@ -29,6 +30,7 @@ export default function Contracts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
+  const [selectedContractId, setSelectedContractId] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
   const loadContracts = async () => {
@@ -104,6 +106,19 @@ export default function Contracts() {
     setSuccessMessage("Tạo hợp đồng thành công!");
     setKeyword("");
     setStatus("all");
+    loadContracts();
+  };
+
+  const handleOpenDetail = (id) => {
+    setSuccessMessage("");
+    setSelectedContractId(id);
+  };
+
+  const handleDetailSuccess = (message) => {
+    setSelectedContractId(null);
+    setSuccessMessage(
+      message || "Cập nhật hợp đồng thành công!"
+    );
     loadContracts();
   };
 
@@ -249,6 +264,7 @@ export default function Contracts() {
                   <th>Ngày bắt đầu</th>
                   <th>Ngày kết thúc</th>
                   <th>Trạng thái</th>
+                  <th>Thao tác</th>
                 </tr>
               </thead>
 
@@ -308,6 +324,18 @@ export default function Contracts() {
                             contract.status}
                         </span>
                       </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="contracts-detail-button"
+                          onClick={() =>
+                            handleOpenDetail(contract._id)
+                          }
+                        >
+                          Chi tiết
+                        </button>
+                      </td>
                     </tr>
                   )
                 )}
@@ -328,6 +356,15 @@ export default function Contracts() {
         <CreateContractModal
           onClose={() => setShowCreate(false)}
           onSuccess={handleCreateSuccess}
+        />
+      )}
+
+      {selectedContractId && (
+        <ContractDetailModal
+          key={selectedContractId}
+          contractId={selectedContractId}
+          onClose={() => setSelectedContractId(null)}
+          onSuccess={handleDetailSuccess}
         />
       )}
     </div>
