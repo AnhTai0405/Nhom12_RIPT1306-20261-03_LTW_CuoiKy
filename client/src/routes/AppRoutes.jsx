@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import Home from "../pages/guest/Home";
 import Login from "../pages/guest/Login";
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
+import Buildings from "../pages/owner/Buildings";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
 
 import ProtectedRoute from "./ProtectedRoute";
@@ -34,10 +35,7 @@ export default function AppRoutes() {
         <Route path="/owner" element={<OwnerLayout />}>
           <Route index element={<OwnerDashboard />} />
 
-          <Route
-            path="buildings"
-            element={<Placeholder title="Quản lý dãy trọ" />}
-          />
+          <Route path="buildings" element={<Buildings />} />
 
           <Route
             path="rooms"
