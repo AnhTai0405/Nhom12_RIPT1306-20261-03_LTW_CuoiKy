@@ -335,8 +335,221 @@ const createContract = async (req, res) => {
   }
 };
 
+
+const updateContract = async (req, res) => {
+  let session;
+
+  try {
+    const { id } = req.params;
+    const ownerId = req.user._id;
+    const body = req.body || {};
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "ID hợp đồng không hợp lệ",
+      });
+    }
+
+    const allowedFields = [
+      "endDate",
+      "monthlyRent",
+      "deposit",
+      "note",
+      "status",
+    ];
+
+    const fields = Object.keys(body);
+
+    if (
+      fields.length === 0 ||
+      fields.some((field) => !allowedFields.includes(field))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Dữ liệu cập nhật không hợp lệ",
+      });
+    }
+
+    const fail = (status, message) => {
+      const error = new Error(message);
+      error.status = status;
+      throw error;
+    };
+
+    session = await mongoose.startSession();
+
+    let updatedContract;
+
+    await session.withTransaction(async () => {
+      const contract = await Contract.findOne({
+        _id: id,
+        ownerId,
+      }).session(session);
+
+      if (!contract) {
+        fail(404, "Không tìm thấy hợp đồng");
+      }
+
+      if (contract.status !== "active") {
+        fail(409, "Hợp đồng không còn hiệu lực");
+      }
+
+      const room = await Room.findById(
+        contract.roomId
+      ).session(session);
+
+      if (!room) {
+        fail(404, "Không tìm thấy phòng trọ");
+      }
+
+      const building = await Building.findOne({
+        _id: room.buildingId,
+        ownerId,
+      }).session(session);
+
+      if (!building) {
+        fail(404, "Không tìm thấy phòng thuộc quyền quản lý");
+      }
+
+      if (body.status !== undefined) {
+        if (
+          !["active", "expired", "terminated"].includes(
+            body.status
+          )
+        ) {
+          fail(400, "Trạng thái hợp đồng không hợp lệ");
+        }
+
+        if (
+          ["expired", "terminated"].includes(body.status) &&
+          fields.length !== 1
+        ) {
+          fail(400, "Không thể kết thúc và chỉnh sửa cùng lúc");
+        }
+      }
+
+      if (body.endDate !== undefined) {
+        if (typeof body.endDate !== "string") {
+          fail(400, "Ngày kết thúc không hợp lệ");
+        }
+
+        const endDate = new Date(body.endDate);
+
+        if (
+          Number.isNaN(endDate.getTime()) ||
+          endDate <= contract.startDate ||
+          endDate <= contract.endDate ||
+          endDate <= new Date()
+        ) {
+          fail(400, "Ngày gia hạn phải sau ngày kết thúc hiện tại");
+        }
+
+        contract.endDate = endDate;
+      }
+
+      if (body.monthlyRent !== undefined) {
+        if (
+          !Number.isSafeInteger(body.monthlyRent) ||
+          body.monthlyRent <= 0
+        ) {
+          fail(400, "Tiền thuê không hợp lệ");
+        }
+
+        contract.monthlyRent = body.monthlyRent;
+      }
+
+      if (body.deposit !== undefined) {
+        if (
+          !Number.isSafeInteger(body.deposit) ||
+          body.deposit < 0
+        ) {
+          fail(400, "Tiền cọc không hợp lệ");
+        }
+
+        contract.deposit = body.deposit;
+      }
+
+      if (body.note !== undefined) {
+        if (
+          typeof body.note !== "string" ||
+          body.note.length > 1000
+        ) {
+          fail(400, "Ghi chú không hợp lệ");
+        }
+
+        contract.note = body.note.trim();
+      }
+
+      if (body.status === "expired") {
+        if (contract.endDate > new Date()) {
+          fail(400, "Hợp đồng chưa đến ngày hết hạn");
+        }
+
+        contract.status = "expired";
+      }
+
+      if (body.status === "terminated") {
+        contract.status = "terminated";
+      }
+
+      await contract.save({ session });
+
+      if (
+        ["expired", "terminated"].includes(contract.status)
+      ) {
+        const remainingContract = await Contract.exists({
+          roomId: contract.roomId,
+          _id: { $ne: contract._id },
+          status: { $in: ["active", "pending"] },
+        }).session(session);
+
+        if (!remainingContract) {
+          await Room.updateOne(
+            {
+              _id: contract.roomId,
+              status: "occupied",
+            },
+            {
+              $set: { status: "available" },
+            },
+            { session, runValidators: true }
+          );
+        }
+      }
+
+      updatedContract = contract;
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Cập nhật hợp đồng thành công",
+      data: updatedContract,
+    });
+  } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    console.error(error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Không thể cập nhật hợp đồng",
+    });
+  } finally {
+    if (session) {
+      await session.endSession();
+    }
+  }
+};
+
 module.exports = {
   getContracts,
   getContractById,
   createContract,
+  updateContract,
 };
