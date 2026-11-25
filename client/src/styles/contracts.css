@@ -656,3 +656,189 @@
     flex-wrap: wrap;
   }
 }
+
+.contracts-page,
+.contracts-page *,
+.contracts-modal,
+.contracts-modal * {
+  box-sizing: border-box;
+}
+
+.contracts-page {
+  width: 100%;
+  max-width: 100%;
+}
+
+.contracts-card,
+.contracts-table-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.contracts-table-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.contracts-table th:last-child,
+.contracts-table td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  box-shadow: -5px 0 10px rgba(15, 23, 42, 0.05);
+}
+
+.contracts-table th:last-child {
+  background: #f8fafc;
+}
+
+.contracts-table td:last-child {
+  background: #ffffff;
+}
+
+.contracts-table tbody tr:hover td:last-child {
+  background: #f8fafc;
+}
+
+.contracts-table td small {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contracts-stat {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.contracts-stat:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.contracts-heading-actions {
+  flex-wrap: wrap;
+}
+
+.contracts-modal-overlay {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.contracts-modal {
+  max-height: 90vh;
+  max-height: 90dvh;
+  color: #0f172a;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  overscroll-behavior: contain;
+  animation: contractsModalEnter 0.18s ease-out;
+}
+
+.contracts-page button:focus-visible,
+.contracts-modal button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.contracts-page button:disabled,
+.contracts-modal button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.contracts-message {
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contracts-success,
+.contracts-form-error {
+  overflow-wrap: anywhere;
+}
+
+.contracts-detail-actions button {
+  flex-shrink: 0;
+}
+
+@keyframes contractsModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 1400px) {
+  .contracts-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .contracts-heading-actions {
+    width: 100%;
+  }
+
+  .contracts-heading-actions button {
+    flex: 1;
+  }
+
+  .contracts-table th,
+  .contracts-table td {
+    padding: 12px;
+  }
+
+  .contracts-modal-overlay {
+    padding: 12px;
+  }
+
+  .contracts-modal {
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .contracts-toolbar input,
+  .contracts-toolbar select {
+    width: 100%;
+  }
+
+  .contracts-form-footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .contracts-modal-overlay {
+    padding: 8px;
+  }
+
+  .contracts-modal {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .contracts-form-footer button {
+    flex: 1 1 auto;
+  }
+
+  .contracts-stat strong {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contracts-modal {
+    animation: none;
+  }
+
+  .contracts-page *,
+  .contracts-modal * {
+    transition: none;
+  }
+}
