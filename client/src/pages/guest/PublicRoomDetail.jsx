@@ -4,6 +4,7 @@ import { getPublicRoomById } from '../../api/publicApi';
 import RoomGallery from '../../components/public/RoomGallery';
 import RoomDetail from '../../components/public/RoomDetail';
 import './PublicRoomDetail.css';
+import ContactForm from '../../components/public/ContactForm';
 
 const PublicRoomDetail = () => {
   const { id } = useParams();
@@ -65,7 +66,7 @@ const PublicRoomDetail = () => {
           <RoomGallery images={room.images} alt={`Ảnh phòng ${room.roomNumber}`} />
           <div>
             <RoomDetail room={room} />
-            {/* ContactForm sẽ được thêm ở C04 */}
+            <ContactForm roomId={room._id} />
           </div>
         </div>
       )}
