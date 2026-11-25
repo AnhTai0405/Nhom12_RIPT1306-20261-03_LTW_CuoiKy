@@ -4,6 +4,7 @@ const express = require("express");
 const {
   getContracts,
   getContractById,
+  createContract,
 } = require("../controllers/contractController");
 
 const { protect } = require("../middlewares/authMiddleware");
@@ -16,5 +17,6 @@ router.use(authorize("owner"));
 
 router.get("/", getContracts);
 router.get("/:id", getContractById);
+router.post("/", createContract);
 
 module.exports = router;
