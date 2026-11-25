@@ -6,6 +6,7 @@ import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import Buildings from "../pages/owner/Buildings";
 import Rooms from "../pages/owner/Rooms";
 import RoomDetail from "../pages/owner/RoomDetail";
+import Reports from "../pages/owner/Reports";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
 
 import ProtectedRoute from "./ProtectedRoute";
@@ -67,10 +68,7 @@ export default function AppRoutes() {
             element={<Placeholder title="Quản lý sửa chữa" />}
           />
 
-          <Route
-            path="reports"
-            element={<Placeholder title="Thống kê doanh thu" />}
-          />
+          <Route path="reports" element={<Reports />} />
         </Route>
       </Route>
 
