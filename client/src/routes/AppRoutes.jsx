@@ -4,6 +4,8 @@ import Home from "../pages/guest/Home";
 import Login from "../pages/guest/Login";
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import Buildings from "../pages/owner/Buildings";
+import Rooms from "../pages/owner/Rooms";
+import RoomDetail from "../pages/owner/RoomDetail";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
 
 import ProtectedRoute from "./ProtectedRoute";
@@ -37,10 +39,8 @@ export default function AppRoutes() {
 
           <Route path="buildings" element={<Buildings />} />
 
-          <Route
-            path="rooms"
-            element={<Placeholder title="Quản lý phòng trọ" />}
-          />
+          <Route path="rooms" element={<Rooms />} />
+          <Route path="rooms/:id" element={<RoomDetail />} />
 
           <Route
             path="tenants"
