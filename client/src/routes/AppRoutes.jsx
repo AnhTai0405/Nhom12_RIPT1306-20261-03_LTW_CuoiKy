@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import Home from "../pages/guest/Home";
@@ -5,6 +6,8 @@ import Login from "../pages/guest/Login";
 import Register from "../pages/guest/Register";
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
+import Forbidden from "../pages/errors/Forbidden";
+import NotFound from "../pages/errors/NotFound";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -24,14 +27,12 @@ function Placeholder({ title }) {
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* GUEST */}
       <Route element={<GuestLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Route>
 
-      {/* OWNER */}
       <Route element={<ProtectedRoute roles={["owner"]} />}>
         <Route path="/owner" element={<OwnerLayout />}>
           <Route index element={<OwnerDashboard />} />
@@ -78,7 +79,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* TENANT */}
       <Route element={<ProtectedRoute roles={["tenant"]} />}>
         <Route path="/tenant" element={<TenantLayout />}>
           <Route index element={<TenantDashboard />} />
@@ -110,16 +110,9 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* ERROR */}
-      <Route
-        path="/403"
-        element={<h1>403 - Bạn không có quyền truy cập</h1>}
-      />
+      <Route path="/403" element={<Forbidden />} />
 
-      <Route
-        path="*"
-        element={<h1>404 - Không tìm thấy trang</h1>}
-      />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
