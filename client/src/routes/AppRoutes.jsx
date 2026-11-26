@@ -17,6 +17,8 @@ import OwnerContacts from "../pages/owner/OwnerContacts";
 import TenantRoom from "../pages/tenant/TenantRoom";
 import TenantContract from "../pages/tenant/TenantContract";
 import TenantProfile from "../pages/tenant/TenantProfile";
+import TenantInvoices from "../pages/tenant/TenantInvoices";
+import TenantInvoiceDetail from "../pages/tenant/TenantInvoiceDetail";
 
 
 import ProtectedRoute from "./ProtectedRoute";
@@ -85,6 +87,9 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute roles={["tenant"]} />}>
         <Route path="/tenant" element={<TenantLayout />}>
           <Route index element={<TenantDashboard />} />
+          <Route path="room" element={<TenantRoom />} />
+          <Route path="contract" element={<TenantContract />} />
+          <Route path="profile" element={<TenantProfile />} /> 
 
           <Route
             path="room"
@@ -96,10 +101,8 @@ export default function AppRoutes() {
             element={<Placeholder title="Hợp đồng của tôi" />}
           />
 
-          <Route
-            path="invoices"
-            element={<Placeholder title="Hóa đơn của tôi" />}
-          />
+          <Route path="invoices" element={<TenantInvoices />} />
+          <Route path="invoices/:id" element={<TenantInvoiceDetail />} />
 
           <Route
             path="maintenance"

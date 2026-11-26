@@ -146,3 +146,105 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+.tenant-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.tenant-toolbar select {
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--color-text, #1f2937);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 8px;
+}
+
+.invoice-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invoice-list__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 1rem;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+}
+
+.invoice-list__item p {
+  margin: 0.2rem 0 0;
+  color: var(--color-muted-text, #6b7280);
+  font-size: 0.85rem;
+}
+
+.invoice-list__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.invoice-list__item a {
+  grid-column: 1 / -1;
+  color: var(--color-primary, #2563eb);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.invoice-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.invoice-badge--paid { color: #166534; background: #dcfce7; }
+.invoice-badge--unpaid { color: #92400e; background: #fef3c7; }
+.invoice-badge--overdue { color: #991b1b; background: #fee2e2; }
+
+.tenant-table-wrap {
+  margin-top: 1rem;
+  overflow-x: auto; /* bảng rộng cuộn trong khung, trang không cuộn ngang */
+}
+
+.invoice-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.invoice-table caption {
+  padding-bottom: 0.5rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.invoice-table th,
+.invoice-table td {
+  padding: 0.6rem 0.75rem;
+  text-align: right;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.invoice-table th[scope='row'],
+.invoice-table thead th:first-child {
+  text-align: left;
+}
+
+.invoice-table tfoot th,
+.invoice-table tfoot td {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
