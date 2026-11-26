@@ -21,3 +21,8 @@ export const getImageUrls = (images) => {
   const list = Array.isArray(images) ? images : [images];
   return list.map(toUrl).filter(Boolean);
 };
+export const formatDate = (value) => {
+  if (!value) return 'Chưa cập nhật';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Chưa cập nhật' : date.toLocaleDateString('vi-VN');
+};

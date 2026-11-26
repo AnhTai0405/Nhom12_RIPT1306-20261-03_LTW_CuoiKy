@@ -14,6 +14,10 @@ import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 import PublicRoomDetail from "../pages/guest/PublicRoomDetail";
 import OwnerContacts from "../pages/owner/OwnerContacts";
+import TenantRoom from "../pages/tenant/TenantRoom";
+import TenantContract from "../pages/tenant/TenantContract";
+import TenantProfile from "../pages/tenant/TenantProfile";
+
 
 import ProtectedRoute from "./ProtectedRoute";
 
