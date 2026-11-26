@@ -12,6 +12,10 @@ const {
 } = require("../controllers/invoiceCreateController");
 
 const {
+  updateInvoicePayment,
+} = require("../controllers/invoicePaymentController");
+
+const {
   protect,
 } = require("../middlewares/authMiddleware");
 
@@ -29,5 +33,6 @@ router.get("/options", getInvoiceOptions);
 router.get("/:id", getInvoiceById);
 
 router.post("/", createInvoice);
+router.put("/:id", updateInvoicePayment);
 
 module.exports = router;
