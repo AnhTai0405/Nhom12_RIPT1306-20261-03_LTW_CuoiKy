@@ -13,7 +13,7 @@ const Room = require("../src/models/Room");
 const Contract = require("../src/models/Contract");
 
 const suffix = randomUUID().replace(/-/g, "");
-const databaseName = `boarding_house_test_${suffix}`;
+const databaseName = `boarding_house_test_${suffix.slice(0, 16)}`;
 
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = randomUUID() + randomUUID();
