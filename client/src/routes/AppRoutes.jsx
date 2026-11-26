@@ -19,6 +19,8 @@ import TenantContract from "../pages/tenant/TenantContract";
 import TenantProfile from "../pages/tenant/TenantProfile";
 import TenantInvoices from "../pages/tenant/TenantInvoices";
 import TenantInvoiceDetail from "../pages/tenant/TenantInvoiceDetail";
+import TenantMaintenance from "../pages/tenant/TenantMaintenance";
+import OwnerRepairs from "../pages/owner/OwnerRepairs";
 
 
 import ProtectedRoute from "./ProtectedRoute";
