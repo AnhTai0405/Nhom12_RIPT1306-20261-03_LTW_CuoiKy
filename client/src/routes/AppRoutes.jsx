@@ -9,6 +9,7 @@ import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import Tenants from "../pages/owner/Tenants";
 import Contracts from "../pages/owner/Contracts";
 import MeterReadings from "../pages/owner/MeterReadings";
+import Invoices from "../pages/owner/Invoices";
 
 import TenantDashboard from "../pages/tenant/TenantDashboard";
 
@@ -59,10 +60,7 @@ export default function AppRoutes() {
 
           <Route path="meters" element={<MeterReadings />} />
 
-          <Route
-            path="invoices"
-            element={<Placeholder title="Quản lý hóa đơn" />}
-          />
+          <Route path="invoices" element={<Invoices />} />
 
           <Route
             path="maintenance"
