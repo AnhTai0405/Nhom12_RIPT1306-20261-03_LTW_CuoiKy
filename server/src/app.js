@@ -7,6 +7,7 @@ const authRoutes = require("./routes/authRoutes");
 const tenantRoutes = require("./routes/tenantRoutes");
 const contractRoutes = require("./routes/contractRoutes");
 const meterReadingRoutes = require("./routes/meterReadingRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/tenants", tenantRoutes);
 app.use("/api/contracts", contractRoutes);
 app.use("/api/meter-readings", meterReadingRoutes);
+app.use("/api/invoices", invoiceRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
