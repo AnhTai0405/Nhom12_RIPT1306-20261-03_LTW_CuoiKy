@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test:auth": "node --test tests/auth.test.js",
-    "test:tenant": "node --test tests/tenant.test.js"
+    "test:tenant": "node --test tests/tenant.test.js",
+    "test:contract": "node --test tests/contract.test.js"
   },
   "keywords": [],
   "author": "",
