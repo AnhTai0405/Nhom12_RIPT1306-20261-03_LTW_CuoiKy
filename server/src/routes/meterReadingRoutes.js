@@ -5,13 +5,13 @@ const {
   getMeterReadings,
   getMeterReadingById,
   getMeterReadingOptions,
-  createMeterReading,
-  updateMeterReading,
 } = require("../controllers/meterReadingController");
 
 const {
+  createMeterReading,
+  updateMeterReading,
   bulkSaveMeterReadings,
-} = require("../controllers/meterReadingBulkController");
+} = require("../controllers/meterReadingWriteController");
 
 const {
   protect,
@@ -29,6 +29,7 @@ router.use(authorize("owner"));
 router.get("/", getMeterReadings);
 router.get("/options", getMeterReadingOptions);
 router.get("/:id", getMeterReadingById);
+
 router.post("/bulk", bulkSaveMeterReadings);
 router.post("/", createMeterReading);
 router.put("/:id", updateMeterReading);
