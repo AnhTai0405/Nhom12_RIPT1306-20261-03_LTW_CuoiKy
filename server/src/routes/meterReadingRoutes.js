@@ -10,6 +10,10 @@ const {
 } = require("../controllers/meterReadingController");
 
 const {
+  bulkSaveMeterReadings,
+} = require("../controllers/meterReadingBulkController");
+
+const {
   protect,
 } = require("../middlewares/authMiddleware");
 
@@ -25,6 +29,7 @@ router.use(authorize("owner"));
 router.get("/", getMeterReadings);
 router.get("/options", getMeterReadingOptions);
 router.get("/:id", getMeterReadingById);
+router.post("/bulk", bulkSaveMeterReadings);
 router.post("/", createMeterReading);
 router.put("/:id", updateMeterReading);
 
