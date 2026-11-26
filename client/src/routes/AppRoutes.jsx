@@ -6,6 +6,8 @@ import Login from "../pages/guest/Login";
 import Register from "../pages/guest/Register";
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import TenantDashboard from "../pages/tenant/TenantDashboard";
+import Tenants from "../pages/owner/Tenants";
+import Contracts from "../pages/owner/Contracts";
 import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 
@@ -47,15 +49,9 @@ export default function AppRoutes() {
             element={<Placeholder title="Quản lý phòng trọ" />}
           />
 
-          <Route
-            path="tenants"
-            element={<Placeholder title="Quản lý người thuê" />}
-          />
+          <Route path="tenants" element={<Tenants />} />
 
-          <Route
-            path="contracts"
-            element={<Placeholder title="Quản lý hợp đồng" />}
-          />
+          <Route path="contracts" element={<Contracts />} />
 
           <Route
             path="meters"
@@ -111,7 +107,6 @@ export default function AppRoutes() {
       </Route>
 
       <Route path="/403" element={<Forbidden />} />
-
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

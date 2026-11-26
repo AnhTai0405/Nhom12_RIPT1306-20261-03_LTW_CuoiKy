@@ -84,12 +84,65 @@ GET /tenants/:id
 
 Only tenants associated with the owner.
 
+
 ## 10. Contract APIs - Owner
 
 GET  /contracts
+GET  /contracts/options
 GET  /contracts/:id
 POST /contracts
 PUT  /contracts/:id
+
+Filters:
+
+GET /contracts?status=active
+GET /contracts?roomId=<id>
+GET /contracts?tenantId=<id>
+
+Contract options:
+
+GET /contracts/options
+
+Returns available rooms belonging to the authenticated owner.
+
+Contract creation:
+
+- roomId: required
+- tenantId or tenantEmail: required
+- startDate: required
+- endDate: required
+- monthlyRent: required
+- deposit: optional
+- note: optional
+
+Do not send tenantId and tenantEmail together.
+
+Contract creation and room occupation are executed
+within a MongoDB transaction.
+
+Contract updates:
+
+- endDate
+- monthlyRent
+- deposit
+- note
+- status
+
+Contract statuses:
+
+- pending
+- active
+- expired
+- terminated
+
+Only active contracts can be updated.
+
+Terminating or marking a contract as expired releases
+the room if no other active or pending contract exists.
+
+All endpoints require authentication and owner role.
+Owners can only access contracts under their management.
+
 
 ## 11. Meter Reading APIs - Owner
 
