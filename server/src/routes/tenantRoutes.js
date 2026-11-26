@@ -6,8 +6,13 @@ const {
   getTenantById,
 } = require("../controllers/tenantController");
 
-const { protect } = require("../middlewares/authMiddleware");
-const { authorize } = require("../middlewares/roleMiddleware");
+const {
+  protect,
+} = require("../middlewares/authMiddleware");
+
+const {
+  authorize,
+} = require("../middlewares/roleMiddleware");
 
 const router = express.Router();
 

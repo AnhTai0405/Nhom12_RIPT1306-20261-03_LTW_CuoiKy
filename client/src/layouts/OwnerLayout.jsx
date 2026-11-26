@@ -1,4 +1,10 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+
+import {
+  NavLink,
+  Outlet,
+  useNavigate,
+} from "react-router-dom";
+
 import { useDispatch } from "react-redux";
 import { logout } from "../store/authSlice";
 import "../styles/layout.css";
@@ -12,6 +18,7 @@ const menu = [
   { path: "/owner/meters", label: "Điện nước" },
   { path: "/owner/invoices", label: "Hóa đơn" },
   { path: "/owner/maintenance", label: "Sửa chữa" },
+  { path: "/owner/contacts", label: "Liên hệ" },
   { path: "/owner/reports", label: "Thống kê" },
 ];
 
@@ -21,7 +28,10 @@ export default function OwnerLayout() {
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate("/login", { replace: true });
+
+    navigate("/login", {
+      replace: true,
+    });
   };
 
   return (
@@ -46,7 +56,9 @@ export default function OwnerLayout() {
               to={item.path}
               end={item.path === "/owner"}
               className={({ isActive }) =>
-                isActive ? "menu-link active" : "menu-link"
+                isActive
+                  ? "menu-link active"
+                  : "menu-link"
               }
             >
               {item.label}
