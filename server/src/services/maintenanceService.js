@@ -3,6 +3,7 @@ const Maintenance = require('../models/Maintenance');
 const Room = require('../models/Room');
 const Building = require('../models/Building');
 const { findActiveContract } = require('./tenantService');
+const { uploadImages, deleteStoredImages, deleteByPublicIds, toStoredImage } = require('./imageService');
 
 // ===== CHỈNH Ở ĐÂY nếu schema thật khác =====
 const TENANT_FIELD = 'tenantId';
