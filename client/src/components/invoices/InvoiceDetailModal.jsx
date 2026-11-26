@@ -8,6 +8,8 @@ import {
   clearSelectedInvoice,
 } from "../../store/invoiceSlice";
 
+import printInvoice from "../../utils/printInvoice";
+
 const money = (value) =>
   new Intl.NumberFormat("vi-VN", {
     style: "currency",
@@ -91,6 +93,20 @@ export default function InvoiceDetailModal({
     }
   };
 
+  const handlePrint = () => {
+    if (!invoice || paying) return;
+
+    setError("");
+
+    try {
+      printInvoice(invoice);
+    } catch (err) {
+      setError(
+        err.message || "Không thể in hóa đơn"
+      );
+    }
+  };
+
   return (
     <div
       className="invoice-overlay"
@@ -108,7 +124,10 @@ export default function InvoiceDetailModal({
             <h2 id="invoice-detail-title">
               Chi tiết hóa đơn
             </h2>
-            <p>Thông tin hóa đơn và thanh toán</p>
+
+            <p>
+              Thông tin hóa đơn và thanh toán
+            </p>
           </div>
 
           <button
@@ -142,7 +161,8 @@ export default function InvoiceDetailModal({
               <span
                 className={`invoice-badge ${invoice.status}`}
               >
-                {statusLabels[invoice.status]}
+                {statusLabels[invoice.status] ||
+                  invoice.status}
               </span>
             </div>
 
@@ -152,6 +172,7 @@ export default function InvoiceDetailModal({
               <div className="invoice-detail-grid">
                 <div>
                   <span>Họ và tên</span>
+
                   <strong>
                     {invoice.tenantId?.fullName || "—"}
                   </strong>
@@ -159,6 +180,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Email</span>
+
                   <strong>
                     {invoice.tenantId?.email || "—"}
                   </strong>
@@ -166,6 +188,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Số điện thoại</span>
+
                   <strong>
                     {invoice.tenantId?.phone || "—"}
                   </strong>
@@ -179,6 +202,7 @@ export default function InvoiceDetailModal({
               <div className="invoice-detail-grid">
                 <div>
                   <span>Số phòng</span>
+
                   <strong>
                     {invoice.roomId?.roomNumber || "—"}
                   </strong>
@@ -186,6 +210,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Dãy trọ</span>
+
                   <strong>
                     {invoice.roomId?.buildingId?.name || "—"}
                   </strong>
@@ -193,6 +218,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Địa chỉ</span>
+
                   <strong>
                     {invoice.roomId?.buildingId?.address || "—"}
                   </strong>
@@ -200,6 +226,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Kỳ hóa đơn</span>
+
                   <strong>
                     {invoice.month}/{invoice.year}
                   </strong>
@@ -224,6 +251,7 @@ export default function InvoiceDetailModal({
 
               <div className="invoice-total">
                 <span>Tổng thanh toán</span>
+
                 <strong>
                   {money(invoice.totalAmount)}
                 </strong>
@@ -236,6 +264,7 @@ export default function InvoiceDetailModal({
               <div className="invoice-detail-grid">
                 <div>
                   <span>Ngày lập hóa đơn</span>
+
                   <strong>
                     {formatDate(invoice.createdAt)}
                   </strong>
@@ -243,6 +272,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Hạn thanh toán</span>
+
                   <strong>
                     {formatDate(invoice.dueDate)}
                   </strong>
@@ -250,6 +280,7 @@ export default function InvoiceDetailModal({
 
                 <div>
                   <span>Thời điểm thanh toán</span>
+
                   <strong>
                     {formatDateTime(invoice.paidAt)}
                   </strong>
@@ -258,6 +289,7 @@ export default function InvoiceDetailModal({
 
               <div className="invoice-note">
                 <span>Ghi chú</span>
+
                 <p>
                   {invoice.note || "Không có ghi chú"}
                 </p>
@@ -310,10 +342,20 @@ export default function InvoiceDetailModal({
                   Đóng
                 </button>
 
+                <button
+                  type="button"
+                  className="invoice-primary"
+                  disabled={paying}
+                  onClick={handlePrint}
+                >
+                  In / Xuất PDF
+                </button>
+
                 {invoice.status !== "paid" && (
                   <button
                     type="button"
                     className="invoice-green"
+                    disabled={paying}
                     onClick={() => {
                       setError("");
                       setShowConfirm(true);
