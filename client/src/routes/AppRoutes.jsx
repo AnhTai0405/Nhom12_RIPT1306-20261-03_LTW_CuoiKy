@@ -13,6 +13,7 @@ import TenantDashboard from "../pages/tenant/TenantDashboard";
 import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 import PublicRoomDetail from "../pages/guest/PublicRoomDetail";
+import OwnerContacts from "../pages/owner/OwnerContacts";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -44,7 +45,7 @@ export default function AppRoutes() {
           <Route index element={<OwnerDashboard />} />
 
           <Route path="buildings" element={<Buildings />} />
-
+          <Route path="contacts" element={<OwnerContacts />} />
           <Route path="rooms" element={<Rooms />} />
           <Route path="rooms/:id" element={<RoomDetail />} />
 
