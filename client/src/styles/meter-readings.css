@@ -1,0 +1,484 @@
+
+.meter-page {
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  box-sizing: border-box;
+  color: #0f172a;
+  text-align: left;
+  font-size: 14px;
+}
+
+.meter-page *,
+.meter-page *::before,
+.meter-page *::after {
+  box-sizing: border-box;
+}
+
+.meter-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.meter-eyebrow {
+  color: #64748b;
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  font-weight: 700;
+}
+
+.meter-heading h1 {
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 8px 0;
+  color: #0f172a;
+  font-weight: 750;
+}
+
+.meter-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.meter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.meter-primary,
+.meter-secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  padding: 11px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 600;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.meter-primary {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.meter-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.meter-secondary {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.meter-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.meter-page button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.meter-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.meter-stat {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 13px;
+  min-width: 0;
+  box-shadow: 0 2px 8px #0f172a05;
+}
+
+.meter-stat span {
+  display: block;
+  color: #64748b;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.meter-stat strong {
+  display: block;
+  color: #2563eb;
+  font-size: clamp(19px, 2vw, 29px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-stat small {
+  display: block;
+  color: #64748b;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.meter-stat-electric strong {
+  color: #d97706;
+}
+
+.meter-stat-water strong {
+  color: #0284c7;
+}
+
+.meter-stat-money strong {
+  color: #059669;
+}
+
+.meter-card {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.meter-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px;
+  gap: 14px;
+}
+
+.meter-card-heading h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 19px;
+}
+
+.meter-period {
+  color: #1d4ed8;
+  background: #eff6ff;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.meter-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 1fr)
+    minmax(90px, 0.8fr)
+    minmax(140px, 1.4fr)
+    minmax(120px, 1fr)
+    minmax(160px, 1.6fr);
+  gap: 12px;
+  padding: 0 22px 20px;
+}
+
+.meter-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  min-width: 0;
+}
+
+.meter-page input,
+.meter-page select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 7px;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.meter-page input:focus,
+.meter-page select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #2563eb15;
+}
+
+.meter-page input:disabled,
+.meter-page select:disabled {
+  background: #f1f5f9;
+}
+
+.meter-notice {
+  margin: 0 22px 20px;
+  padding: 13px 15px;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.meter-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.meter-table {
+  width: 100%;
+  min-width: 1200px;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-table th {
+  background: #f8fafc;
+  color: #475569;
+  padding: 14px 11px;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.meter-table .meter-electric-head {
+  background: #fffbeb;
+  color: #b45309;
+  text-align: center;
+}
+
+.meter-table .meter-water-head {
+  background: #f0f9ff;
+  color: #0369a1;
+  text-align: center;
+}
+
+.meter-table td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #edf2f7;
+  vertical-align: middle;
+}
+
+.meter-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.meter-table tbody .meter-row-changed {
+  background: #fffbeb;
+}
+
+.meter-room {
+  min-width: 130px;
+}
+
+.meter-room strong,
+.meter-room small {
+  display: block;
+}
+
+.meter-room strong {
+  color: #0f172a;
+  font-weight: 650;
+}
+
+.meter-room small {
+  color: #64748b;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.meter-table input[type="number"] {
+  width: 90px;
+  padding: 9px 8px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.meter-table input::-webkit-outer-spin-button,
+.meter-table input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.meter-table .meter-note-input {
+  width: 140px;
+}
+
+.meter-electric-value {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.meter-water-value {
+  color: #0369a1;
+  font-weight: 700;
+}
+
+.meter-money-value {
+  color: #059669;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.meter-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.meter-badge.saved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.meter-badge.unsaved {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.meter-badge.changed {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.meter-badge.invalid {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.meter-page input.meter-invalid {
+  border-color: #fca5a5;
+}
+
+.meter-empty {
+  text-align: center;
+  padding: 55px 20px;
+  color: #64748b;
+}
+
+.meter-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 22px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.meter-error,
+.meter-success {
+  padding: 14px 18px;
+  border-radius: 9px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.meter-error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.meter-success {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.meter-success p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+  .meter-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meter-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meter-filters label:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .meter-heading {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .meter-page {
+    padding: 14px;
+  }
+
+  .meter-heading h1 {
+    font-size: 24px;
+  }
+
+  .meter-stats {
+    gap: 10px;
+  }
+
+  .meter-stat {
+    padding: 14px;
+  }
+
+  .meter-stat strong {
+    font-size: 20px;
+  }
+
+  .meter-actions {
+    width: 100%;
+  }
+
+  .meter-actions button {
+    flex: 1;
+    padding: 10px;
+  }
+
+  .meter-card-heading {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meter-filters {
+    padding: 0 16px 16px;
+  }
+
+  .meter-notice {
+    margin: 0 16px 16px;
+  }
+
+  .meter-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-page * {
+    transition: none;
+  }
+}
