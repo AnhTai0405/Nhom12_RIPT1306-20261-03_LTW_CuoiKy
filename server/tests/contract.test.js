@@ -674,5 +674,423 @@ test("Contract Management API", async (t) => {
       terminated.data.data[0]._id,
       contractId
     );
+    });
+
+  const jwt = require("jsonwebtoken");
+
+  const securityOwner = await User.create({
+    fullName: "Security Test Owner B",
+    email: `security-owner-${suffix}@example.com`,
+    password: hashedPassword,
+    role: "owner",
+    isActive: true,
+  });
+
+  const securityTenant = await User.create({
+    fullName: "Security Test Tenant",
+    email: `security-tenant-${suffix}@example.com`,
+    password: hashedPassword,
+    role: "tenant",
+    isActive: true,
+  });
+
+  const disabledTenant = await User.create({
+    fullName: "Disabled Test Tenant",
+    email: `disabled-${suffix}@example.com`,
+    password: hashedPassword,
+    role: "tenant",
+    isActive: false,
+  });
+
+  const securityBuilding = await Building.create({
+    ownerId: securityOwner._id,
+    name: "Security Test Building",
+    address: "Ha Dong, Ha Noi",
+    isActive: true,
+  });
+
+  const securityRoom = await Room.create({
+    buildingId: securityBuilding._id,
+    roomNumber: `SECURITY-A-${suffix}`,
+    floor: 1,
+    area: 28,
+    price: 3200000,
+    status: "occupied",
+  });
+
+  const securityAvailableRoom = await Room.create({
+    buildingId: securityBuilding._id,
+    roomNumber: `SECURITY-B-${suffix}`,
+    floor: 1,
+    area: 30,
+    price: 3500000,
+    status: "available",
+  });
+
+  const securityContract = await Contract.create({
+    roomId: securityRoom._id,
+    tenantId: securityTenant._id,
+    ownerId: securityOwner._id,
+    startDate,
+    endDate,
+    monthlyRent: 3200000,
+    deposit: 3200000,
+    status: "active",
+    note: "Security test fixture",
+  });
+
+  const securityLogin = await request(
+    "/auth/login",
+    "POST",
+    {
+      email: securityOwner.email,
+      password,
+    }
+  );
+
+  assertSuccess(securityLogin);
+  assert.ok(securityLogin.data.token);
+
+  const securityOwnerToken = securityLogin.data.token;
+
+  await t.test("TC26 - Cross-owner contract detail", async () => {
+    const ownResult = await request(
+      `/contracts/${securityContract._id}`,
+      "GET",
+      undefined,
+      securityOwnerToken
+    );
+
+    assertSuccess(ownResult);
+
+    const result = await request(
+      `/contracts/${securityContract._id}`,
+      "GET",
+      undefined,
+      ownerToken
+    );
+
+    assertError(result, 404);
+  });
+
+  await t.test("TC27 - Cross-owner contract update", async () => {
+    const result = await request(
+      `/contracts/${securityContract._id}`,
+      "PUT",
+      {
+        monthlyRent: 9999999,
+      },
+      ownerToken
+    );
+
+    assertError(result, 404);
+
+    const saved = await Contract.findById(
+      securityContract._id
+    );
+
+    assert.equal(saved.monthlyRent, 3200000);
+    assert.equal(saved.status, "active");
+  });
+
+  await t.test("TC28 - Cross-owner contract creation", async () => {
+    const result = await request(
+      "/contracts",
+      "POST",
+      createBody({
+        roomId: securityAvailableRoom._id.toString(),
+      }),
+      ownerToken
+    );
+
+    assertError(result, 404);
+
+    const count = await Contract.countDocuments({
+      roomId: securityAvailableRoom._id,
+    });
+
+    assert.equal(count, 0);
+
+    const savedRoom = await Room.findById(
+      securityAvailableRoom._id
+    );
+
+    assert.equal(savedRoom.status, "available");
+  });
+
+  await t.test("TC29 - Contract list owner isolation", async () => {
+    const resultA = await request(
+      "/contracts",
+      "GET",
+      undefined,
+      ownerToken
+    );
+
+    assertSuccess(resultA);
+
+    const idsA = resultA.data.data.map(
+      (item) => item._id
+    );
+
+    assert.equal(idsA.length, 2);
+    assert.ok(idsA.includes(contractId));
+    assert.ok(idsA.includes(contractBId));
+
+    assert.equal(
+      idsA.includes(securityContract._id.toString()),
+      false
+    );
+
+    const resultB = await request(
+      "/contracts",
+      "GET",
+      undefined,
+      securityOwnerToken
+    );
+
+    assertSuccess(resultB);
+
+    const idsB = resultB.data.data.map(
+      (item) => item._id
+    );
+
+    assert.deepEqual(idsB, [
+      securityContract._id.toString(),
+    ]);
+  });
+
+  await t.test("TC30 - Available room owner isolation", async () => {
+    const resultA = await request(
+      "/contracts/options",
+      "GET",
+      undefined,
+      ownerToken
+    );
+
+    assertSuccess(resultA);
+
+    const idsA = resultA.data.data.rooms.map(
+      (item) => item._id
+    );
+
+    assert.ok(idsA.includes(room._id.toString()));
+
+    assert.equal(
+      idsA.includes(
+        securityAvailableRoom._id.toString()
+      ),
+      false
+    );
+
+    const resultB = await request(
+      "/contracts/options",
+      "GET",
+      undefined,
+      securityOwnerToken
+    );
+
+    assertSuccess(resultB);
+
+    const idsB = resultB.data.data.rooms.map(
+      (item) => item._id
+    );
+
+    assert.ok(
+      idsB.includes(
+        securityAvailableRoom._id.toString()
+      )
+    );
+
+    assert.equal(
+      idsB.includes(room._id.toString()),
+      false
+    );
+  });
+
+  await t.test("TC31 - Tenant contract creation forbidden", async () => {
+    const result = await request(
+      "/contracts",
+      "POST",
+      createBody(),
+      tenantToken
+    );
+
+    assertError(result, 403);
+
+    const count = await Contract.countDocuments({
+      roomId: room._id,
+      status: {
+        $in: ["active", "pending"],
+      },
+    });
+
+    assert.equal(count, 0);
+  });
+
+  await t.test("TC32 - Tenant contract update forbidden", async () => {
+    const before = await Contract.findById(
+      contractBId
+    ).lean();
+
+    const result = await request(
+      `/contracts/${contractBId}`,
+      "PUT",
+      {
+        monthlyRent: 1000,
+      },
+      tenantToken
+    );
+
+    assertError(result, 403);
+
+    const after = await Contract.findById(
+      contractBId
+    ).lean();
+
+    assert.equal(
+      after.monthlyRent,
+      before.monthlyRent
+    );
+  });
+
+  await t.test("TC33 - Owner ID modification forbidden", async () => {
+    const result = await request(
+      `/contracts/${contractBId}`,
+      "PUT",
+      {
+        ownerId: securityOwner._id.toString(),
+      },
+      ownerToken
+    );
+
+    assertError(result, 400);
+
+    const saved = await Contract.findById(
+      contractBId
+    );
+
+    assert.equal(
+      saved.ownerId.toString(),
+      owner._id.toString()
+    );
+  });
+
+  await t.test("TC34 - Tenant ID modification forbidden", async () => {
+    const result = await request(
+      `/contracts/${contractBId}`,
+      "PUT",
+      {
+        tenantId: securityTenant._id.toString(),
+      },
+      ownerToken
+    );
+
+    assertError(result, 400);
+
+    const saved = await Contract.findById(
+      contractBId
+    );
+
+    assert.equal(
+      saved.tenantId.toString(),
+      tenantB._id.toString()
+    );
+  });
+
+  await t.test("TC35 - Room ID modification forbidden", async () => {
+    const result = await request(
+      `/contracts/${contractBId}`,
+      "PUT",
+      {
+        roomId: room._id.toString(),
+      },
+      ownerToken
+    );
+
+    assertError(result, 400);
+
+    const saved = await Contract.findById(
+      contractBId
+    );
+
+    assert.equal(
+      saved.roomId.toString(),
+      roomB._id.toString()
+    );
+
+    const originalRoom = await Room.findById(
+      roomB._id
+    );
+
+    assert.equal(originalRoom.status, "occupied");
+  });
+
+  await t.test("TC36 - Disabled tenant rejected", async () => {
+    const result = await request(
+      "/contracts",
+      "POST",
+      createBody({
+        tenantEmail: disabledTenant.email,
+      }),
+      ownerToken
+    );
+
+    assertError(result, 404);
+
+    const count = await Contract.countDocuments({
+      tenantId: disabledTenant._id,
+    });
+
+    assert.equal(count, 0);
+
+    const savedRoom = await Room.findById(
+      room._id
+    );
+
+    assert.equal(savedRoom.status, "available");
+  });
+
+  await t.test("TC37 - Expired JWT rejected", async () => {
+    const expiredToken = jwt.sign(
+      {
+        id: owner._id.toString(),
+      },
+      process.env.JWT_SECRET,
+      {
+        algorithm: "HS256",
+        expiresIn: -60,
+      }
+    );
+
+    const result = await request(
+      "/contracts",
+      "GET",
+      undefined,
+      expiredToken
+    );
+
+    assertError(result, 401);
+  });
+
+  await t.test("TC38 - Invalid JWT signature rejected", async () => {
+    const invalidToken = jwt.sign(
+      {
+        id: owner._id.toString(),
+      },
+      randomUUID(),
+      {
+        algorithm: "HS256",
+        expiresIn: "1h",
+      }
+    );
+
+    const result = await request(
+      "/contracts",
+      "GET",
+      undefined,
+      invalidToken
+    );
+
+    assertError(result, 401);
   });
 });
