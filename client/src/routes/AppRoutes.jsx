@@ -4,10 +4,14 @@ import { Routes, Route } from "react-router-dom";
 import Home from "../pages/guest/Home";
 import Login from "../pages/guest/Login";
 import Register from "../pages/guest/Register";
+
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
-import TenantDashboard from "../pages/tenant/TenantDashboard";
 import Tenants from "../pages/owner/Tenants";
 import Contracts from "../pages/owner/Contracts";
+import MeterReadings from "../pages/owner/MeterReadings";
+
+import TenantDashboard from "../pages/tenant/TenantDashboard";
+
 import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 
@@ -53,10 +57,7 @@ export default function AppRoutes() {
 
           <Route path="contracts" element={<Contracts />} />
 
-          <Route
-            path="meters"
-            element={<Placeholder title="Chỉ số điện nước" />}
-          />
+          <Route path="meters" element={<MeterReadings />} />
 
           <Route
             path="invoices"
