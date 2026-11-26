@@ -1093,4 +1093,354 @@ test("Contract Management API", async (t) => {
 
     assertError(result, 401);
   });
+
+
+  const concurrencyRoom = await Room.create({
+    buildingId: building._id,
+    roomNumber: `CONCURRENT-${suffix}`,
+    floor: 2,
+    area: 30,
+    price: 3500000,
+    maxOccupants: 2,
+    status: "available",
+  });
+
+  let concurrentContractId;
+
+  await t.test("TC39 - Concurrent contract creation", async () => {
+    const bodyA = createBody({
+      roomId: concurrencyRoom._id.toString(),
+      tenantEmail: tenant.email,
+    });
+
+    const bodyB = createBody({
+      roomId: concurrencyRoom._id.toString(),
+      tenantEmail: tenantB.email,
+    });
+
+    const results = await Promise.all([
+      request(
+        "/contracts",
+        "POST",
+        bodyA,
+        ownerToken
+      ),
+      request(
+        "/contracts",
+        "POST",
+        bodyB,
+        ownerToken
+      ),
+    ]);
+
+    const statuses = results
+      .map((result) => result.status)
+      .sort((a, b) => a - b);
+
+    assert.deepEqual(
+      statuses,
+      [201, 409],
+      JSON.stringify(results)
+    );
+
+    const successful = results.find(
+      (result) => result.status === 201
+    );
+
+    assertSuccess(successful, 201);
+
+    concurrentContractId =
+      successful.data.data._id;
+
+    assert.ok(concurrentContractId);
+  });
+
+  await t.test("TC40 - Single active contract after concurrency", async () => {
+    const contracts = await Contract.find({
+      roomId: concurrencyRoom._id,
+      status: {
+        $in: ["active", "pending"],
+      },
+    }).lean();
+
+    assert.equal(contracts.length, 1);
+
+    assert.equal(
+      contracts[0]._id.toString(),
+      concurrentContractId
+    );
+
+    assert.equal(
+      contracts[0].status,
+      "active"
+    );
+  });
+
+  await t.test("TC41 - Room consistency after concurrent creation", async () => {
+    const savedRoom = await Room.findById(
+      concurrencyRoom._id
+    );
+
+    assert.ok(savedRoom);
+
+    assert.equal(
+      savedRoom.status,
+      "occupied"
+    );
+
+    const result = await request(
+      "/contracts/options",
+      "GET",
+      undefined,
+      ownerToken
+    );
+
+    assertSuccess(result);
+
+    const availableIds =
+      result.data.data.rooms.map(
+        (item) => item._id
+      );
+
+    assert.equal(
+      availableIds.includes(
+        concurrencyRoom._id.toString()
+      ),
+      false
+    );
+  });
+
+  await t.test("TC42 - Contract transaction rollback", async () => {
+    assert.equal(
+      mongoose.connection.name,
+      databaseName
+    );
+
+    const rollbackRoom = await Room.create({
+      buildingId: building._id,
+      roomNumber: `ROLLBACK-${suffix}`,
+      floor: 2,
+      area: 28,
+      price: 3200000,
+      status: "available",
+    });
+
+    const originalInsertOne =
+      Contract.collection.insertOne;
+
+    let failureInjected = false;
+
+    Contract.collection.insertOne =
+      async function (...args) {
+        const options = args[1];
+
+        assert.ok(
+          options?.session?.inTransaction(),
+          "Contract insert must use a transaction"
+        );
+
+        await originalInsertOne.apply(
+          this,
+          args
+        );
+
+        failureInjected = true;
+
+        throw new Error(
+          "Simulated contract insert failure"
+        );
+      };
+
+    try {
+      const result = await request(
+        "/contracts",
+        "POST",
+        createBody({
+          roomId: rollbackRoom._id.toString(),
+          tenantEmail: tenant.email,
+        }),
+        ownerToken
+      );
+
+      assert.equal(result.status, 500);
+
+      assert.equal(
+        failureInjected,
+        true
+      );
+    } finally {
+      Contract.collection.insertOne =
+        originalInsertOne;
+    }
+
+    const count = await Contract.countDocuments({
+      roomId: rollbackRoom._id,
+    });
+
+    assert.equal(
+      count,
+      0,
+      "Failed transaction must not persist contract"
+    );
+
+    const savedRoom = await Room.findById(
+      rollbackRoom._id
+    );
+
+    assert.equal(
+      savedRoom.status,
+      "available"
+    );
+  });
+
+  const expirationRoom = await Room.create({
+    buildingId: building._id,
+    roomNumber: `EXPIRED-${suffix}`,
+    floor: 2,
+    area: 25,
+    price: 2800000,
+    status: "occupied",
+  });
+
+  const expirationContract =
+    await Contract.create({
+      roomId: expirationRoom._id,
+      tenantId: tenant._id,
+      ownerId: owner._id,
+      startDate: new Date(
+        Date.now() - 365 * 86400000
+      ),
+      endDate: new Date(
+        Date.now() - 86400000
+      ),
+      monthlyRent: 2800000,
+      deposit: 2800000,
+      status: "active",
+      note: "Expiration test fixture",
+    });
+
+  await t.test("TC43 - Expire overdue contract", async () => {
+    const result = await request(
+      `/contracts/${expirationContract._id}`,
+      "PUT",
+      {
+        status: "expired",
+      },
+      ownerToken
+    );
+
+    assertSuccess(result);
+
+    assert.equal(
+      result.data.data.status,
+      "expired"
+    );
+
+    const saved = await Contract.findById(
+      expirationContract._id
+    );
+
+    assert.equal(
+      saved.status,
+      "expired"
+    );
+  });
+
+  await t.test("TC44 - Room released after expiration", async () => {
+    const savedRoom = await Room.findById(
+      expirationRoom._id
+    );
+
+    assert.ok(savedRoom);
+
+    assert.equal(
+      savedRoom.status,
+      "available"
+    );
+
+    const result = await request(
+      "/contracts/options",
+      "GET",
+      undefined,
+      ownerToken
+    );
+
+    assertSuccess(result);
+
+    const availableIds =
+      result.data.data.rooms.map(
+        (item) => item._id
+      );
+
+    assert.ok(
+      availableIds.includes(
+        expirationRoom._id.toString()
+      )
+    );
+  });
+
+  await t.test("TC45 - Final database consistency", async () => {
+    const activeContracts = await Contract.find({
+      status: "active",
+    }).lean();
+
+    assert.ok(activeContracts.length > 0);
+
+    const roomIds = new Set();
+
+    for (const contract of activeContracts) {
+      const roomId = contract.roomId.toString();
+
+      assert.equal(
+        roomIds.has(roomId),
+        false,
+        `Duplicate active contract: ${roomId}`
+      );
+
+      roomIds.add(roomId);
+
+      const savedRoom = await Room.findById(
+        contract.roomId
+      ).lean();
+
+      assert.ok(savedRoom);
+
+      assert.equal(
+        savedRoom.status,
+        "occupied",
+        `Inconsistent room status: ${roomId}`
+      );
+
+      const savedBuilding =
+        await Building.findById(
+          savedRoom.buildingId
+        ).lean();
+
+      assert.ok(savedBuilding);
+
+      assert.equal(
+        savedBuilding.ownerId.toString(),
+        contract.ownerId.toString()
+      );
+    }
+
+    const availableRooms = await Room.find({
+      status: "available",
+    }).lean();
+
+    for (const availableRoom of availableRooms) {
+      const count = await Contract.countDocuments({
+        roomId: availableRoom._id,
+        status: {
+          $in: ["active", "pending"],
+        },
+      });
+
+      assert.equal(
+        count,
+        0,
+        "Available room has an unfinished contract"
+      );
+    }
+  });
 });
