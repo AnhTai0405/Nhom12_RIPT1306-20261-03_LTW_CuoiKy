@@ -8,6 +8,8 @@ const buildingRoutes = require("./routes/buildingRoutes");
 const roomRoutes = require("./routes/roomRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const contactRoutes = require("./routes/contactRoutes");
+const tenantRoutes = require("./routes/tenantRoutes");
+const tenantDashboardRoutes = require("./routes/tenantDashboardRoutes");
 
 const app = express();
 
@@ -35,6 +37,8 @@ app.use("/api/public", publicRoutes);
 app.use("/api/contacts", contactRoutes);
 app.use("/api/buildings", buildingRoutes);
 app.use("/api/rooms", roomRoutes);
+app.use("/api/tenant", tenantRoutes);
+app.use("/api/dashboard/tenant", tenantDashboardRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use((req, res) => {
