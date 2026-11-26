@@ -1,5 +1,6 @@
 import { Link, Outlet } from "react-router-dom";
 import "../styles/layout.css";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 export default function GuestLayout() {
   return (
@@ -8,11 +9,11 @@ export default function GuestLayout() {
         <Link to="/" className="brand">
           Boarding House
         </Link>
-
         <nav className="guest-nav">
           <Link to="/">Trang chủ</Link>
           <Link to="/login">Đăng nhập</Link>
         </nav>
+        <ThemeToggle />
       </header>
 
       <main className="guest-content">

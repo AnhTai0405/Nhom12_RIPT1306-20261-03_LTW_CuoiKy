@@ -4,12 +4,22 @@ import { Routes, Route } from "react-router-dom";
 import Home from "../pages/guest/Home";
 import Login from "../pages/guest/Login";
 import Register from "../pages/guest/Register";
+
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
+<<<<<<< HEAD
 import Buildings from "../pages/owner/Buildings";
 import Rooms from "../pages/owner/Rooms";
 import RoomDetail from "../pages/owner/RoomDetail";
 import Reports from "../pages/owner/Reports";
+=======
+import Tenants from "../pages/owner/Tenants";
+import Contracts from "../pages/owner/Contracts";
+import MeterReadings from "../pages/owner/MeterReadings";
+import Invoices from "../pages/owner/Invoices";
+
+>>>>>>> cdbd4ba9917085b279864760ac1771a1a5af8426
 import TenantDashboard from "../pages/tenant/TenantDashboard";
+
 import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 import PublicRoomDetail from "../pages/guest/PublicRoomDetail";
@@ -57,25 +67,13 @@ export default function AppRoutes() {
           <Route path="rooms" element={<Rooms />} />
           <Route path="rooms/:id" element={<RoomDetail />} />
 
-          <Route
-            path="tenants"
-            element={<Placeholder title="Quản lý người thuê" />}
-          />
+          <Route path="tenants" element={<Tenants />} />
 
-          <Route
-            path="contracts"
-            element={<Placeholder title="Quản lý hợp đồng" />}
-          />
+          <Route path="contracts" element={<Contracts />} />
 
-          <Route
-            path="meters"
-            element={<Placeholder title="Chỉ số điện nước" />}
-          />
+          <Route path="meters" element={<MeterReadings />} />
 
-          <Route
-            path="invoices"
-            element={<Placeholder title="Quản lý hóa đơn" />}
-          />
+          <Route path="invoices" element={<Invoices />} />
 
           <Route
             path="maintenance"
@@ -119,7 +117,6 @@ export default function AppRoutes() {
       </Route>
 
       <Route path="/403" element={<Forbidden />} />
-
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

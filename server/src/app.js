@@ -11,6 +11,10 @@ const contactRoutes = require("./routes/contactRoutes");
 const tenantRoutes = require("./routes/tenantRoutes");
 const tenantDashboardRoutes = require("./routes/tenantDashboardRoutes");
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
+const tenantRoutes = require("./routes/tenantRoutes");
+const contractRoutes = require("./routes/contractRoutes");
+const meterReadingRoutes = require("./routes/meterReadingRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
 
 const app = express();
 
@@ -42,6 +46,10 @@ app.use("/api/tenant", tenantRoutes);
 app.use("/api/dashboard/tenant", tenantDashboardRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/tenants", tenantRoutes);
+app.use("/api/contracts", contractRoutes);
+app.use("/api/meter-readings", meterReadingRoutes);
+app.use("/api/invoices", invoiceRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

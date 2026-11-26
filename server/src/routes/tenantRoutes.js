@@ -1,20 +1,20 @@
-const express = require('express');
-const tenantController = require('../controllers/tenantController');
-const { protect } = require('../middlewares/authMiddleware');
-const { authorize } = require('../middlewares/roleMiddleware');
-const maintenanceController = require('../controllers/maintenanceController');
+
+const express = require("express");
+
+const {
+  getTenants,
+  getTenantById,
+} = require("../controllers/tenantController");
+
+const { protect } = require("../middlewares/authMiddleware");
+const { authorize } = require("../middlewares/roleMiddleware");
 
 const router = express.Router();
 
-// Mọi route ở đây chỉ dành cho tenant đã đăng nhập
-router.use(protect, authorize('tenant'));
+router.use(protect);
+router.use(authorize("owner"));
 
-router.get('/room', tenantController.getRoom);
-router.get('/contract', tenantController.getContract);
-router.get('/profile', tenantController.getProfile);
-router.put('/profile', tenantController.updateProfile);
-router.get('/maintenance', maintenanceController.listMyRequests);
-
-// GET /tenant/invoices và /tenant/invoices/:id do A sở hữu, không viết ở đây
+router.get("/", getTenants);
+router.get("/:id", getTenantById);
 
 module.exports = router;

@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --color-bg: #f9fafb;
+  --color-surface: #ffffff;
+  --color-text: #1f2937;
+  --color-muted-text: #6b7280;
+  --color-muted-bg: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-hero-bg: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark; /* ô nhập, thanh cuộn, hộp thoại gốc cũng chuyển tối */
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-text: #e5e7eb;
+  --color-muted-text: #9ca3af;
+  --color-muted-bg: #334155;
+  --color-border: #475569;
+  --color-primary: #3b82f6;
+  --color-primary-hover: #60a5fa;
+  --color-hero-bg: linear-gradient(135deg, #1e3a8a, #4c1d95);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
