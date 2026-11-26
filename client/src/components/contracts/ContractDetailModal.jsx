@@ -42,6 +42,9 @@ export default function ContractDetailModal({
   const [mode, setMode] = useState("detail");
   const [newEndDate, setNewEndDate] = useState("");
   const lockedRef = useRef(false);
+  const [currentTime, setCurrentTime] = useState(
+    () => Date.now()
+  );
 
   const [editForm, setEditForm] = useState({
     monthlyRent: "",
@@ -53,8 +56,6 @@ export default function ContractDetailModal({
     let cancelled = false;
 
     const loadDetail = async () => {
-      setLoading(true);
-      setError("");
 
       try {
         const response =
@@ -84,11 +85,21 @@ export default function ContractDetailModal({
     };
   }, [contractId]);
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+
   const canManage = contract?.status === "active";
 
   const canExpire =
     canManage &&
-    new Date(contract.endDate).getTime() <= Date.now();
+    new Date(contract.endDate).getTime() <= currentTime;
 
   const changeMode = (nextMode) => {
     if (lockedRef.current) return;

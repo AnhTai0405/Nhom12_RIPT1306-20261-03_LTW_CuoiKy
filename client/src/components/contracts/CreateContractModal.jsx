@@ -14,24 +14,27 @@ export default function CreateContractModal({
   onClose,
   onSuccess,
 }) {
-  const today = new Date();
-  const nextYear = new Date();
-
-  nextYear.setFullYear(nextYear.getFullYear() + 1);
+  const [today] = useState(() => new Date());
 
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const [form, setForm] = useState({
-    roomId: "",
-    tenantEmail: "",
-    startDate: localDate(today),
-    endDate: localDate(nextYear),
-    monthlyRent: "",
-    deposit: "",
-    note: "",
+  const [form, setForm] = useState(() => {
+    const nextYear = new Date(today.getTime());
+
+    nextYear.setFullYear(nextYear.getFullYear() + 1);
+
+    return {
+      roomId: "",
+      tenantEmail: "",
+      startDate: localDate(today),
+      endDate: localDate(nextYear),
+      monthlyRent: "",
+      deposit: "",
+      note: "",
+    };
   });
 
   useEffect(() => {

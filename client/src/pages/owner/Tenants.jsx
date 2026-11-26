@@ -32,7 +32,34 @@ export default function Tenants() {
   };
 
   useEffect(() => {
-    loadTenants();
+    let cancelled = false;
+
+    const initialize = async () => {
+      try {
+        const response = await tenantApi.getAll();
+
+        if (!cancelled) {
+          setTenants(response.data.data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message ||
+              "Không thể tải danh sách người thuê"
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    initialize();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const activeCount = tenants.filter(

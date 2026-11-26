@@ -56,7 +56,38 @@ export default function Contracts() {
   };
 
   useEffect(() => {
-    loadContracts();
+    let cancelled = false;
+
+    const initialize = async () => {
+      try {
+        const response = await contractApi.getAll();
+
+        if (!cancelled) {
+          setContracts(
+            Array.isArray(response.data.data)
+              ? response.data.data
+              : []
+          );
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message ||
+              "Không thể tải danh sách hợp đồng"
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    initialize();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const statistics = useMemo(() => {
