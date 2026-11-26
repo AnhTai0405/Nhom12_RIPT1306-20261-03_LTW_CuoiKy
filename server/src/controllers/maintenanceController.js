@@ -16,7 +16,7 @@ const createRequest = async (req, res, next) => {
     const { errors, value } = service.validateCreateInput(req.body);
     if (errors.length > 0) return badRequest(res, errors);
 
-    const result = await service.createRequest(getUserId(req), value);
+    const result = await service.createRequest(getUserId(req), value, req.files || []);
     if (result.error === 'NO_CONTRACT') {
       return res
         .status(403)
@@ -26,6 +26,11 @@ const createRequest = async (req, res, next) => {
       return res
         .status(403)
         .json({ success: false, message: 'Bạn chỉ được gửi yêu cầu cho phòng mình đang thuê' });
+    }
+    if (result.error === 'UPLOAD_FAILED') {
+      return res
+        .status(500)
+        .json({ success: false, message: 'Không tải được ảnh lên. Vui lòng thử lại.' });
     }
 
     return res.status(201).json({ success: true, message: 'Đã gửi yêu cầu sửa chữa', data: result.request });

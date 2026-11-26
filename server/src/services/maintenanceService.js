@@ -3,7 +3,7 @@ const Maintenance = require('../models/Maintenance');
 const Room = require('../models/Room');
 const Building = require('../models/Building');
 const { findActiveContract } = require('./tenantService');
-const { uploadImages, deleteStoredImages, deleteByPublicIds, toStoredImage } = require('./imageService');
+
 
 // ===== CHỈNH Ở ĐÂY nếu schema thật khác =====
 const TENANT_FIELD = 'tenantId';
@@ -123,22 +123,36 @@ const paginate = (page, limit, total) => ({ page, limit, total, totalPages: Math
 // ---------- TENANT ----------
 
 // Trả { request } hoặc { error: 'NO_CONTRACT' | 'WRONG_ROOM' }
-const createRequest = async (userId, { roomId, title, description, priority }) => {
+// Trả { request } hoặc { error: 'NO_CONTRACT' | 'WRONG_ROOM' | 'UPLOAD_FAILED' }
+const createRequest = async (userId, { roomId, title, description, priority }, files = []) => {
   const contract = await findActiveContract(userId);
   if (!contract) return { error: 'NO_CONTRACT' };
-
-  // Phòng luôn lấy từ hợp đồng; roomId do client gửi chỉ để đối chiếu
   if (roomId && String(roomId) !== String(contract.roomId)) return { error: 'WRONG_ROOM' };
 
-  const request = await Maintenance.create({
-    roomId: contract.roomId,
-    [TENANT_FIELD]: userId,
-    title,
-    description,
-    priority,
-    status: 'pending',
-  });
-  return { request };
+  // Mọi kiểm tra đã qua mới tốn lượt upload
+  let uploaded;
+  try {
+    uploaded = await uploadImages(files);
+  } catch (error) {
+    return { error: 'UPLOAD_FAILED' };
+  }
+
+  try {
+    const request = await Maintenance.create({
+      roomId: contract.roomId,
+      [TENANT_FIELD]: userId,
+      title,
+      description,
+      priority,
+      status: 'pending',
+      images: uploaded.map(toStoredImage),
+    });
+    return { request };
+  } catch (error) {
+    // Lưu DB lỗi thì xóa ảnh vừa upload để không để ảnh mồ côi trên Cloudinary
+    await deleteByPublicIds(uploaded.map((item) => item.publicId));
+    throw error;
+  }
 };
 
 const listTenantRequests = async (userId, { status, priority, page, limit }) => {
@@ -163,7 +177,10 @@ const cancelRequest = async (userId, id) => {
     [TENANT_FIELD]: userId,
     status: 'pending',
   }).lean();
-  if (deleted) return { ok: true };
+  if (deleted) {
+  await deleteStoredImages(deleted.images);
+  return { ok: true };
+}   
 
   const exists = await Maintenance.exists({ _id: id, [TENANT_FIELD]: userId });
   return { error: exists ? 'NOT_PENDING' : 'NOT_FOUND' };

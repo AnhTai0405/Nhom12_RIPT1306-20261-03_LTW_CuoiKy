@@ -1,7 +1,7 @@
 const { getCloudinary } = require('../config/cloudinary');
 
 // ===== CHỈNH Ở ĐÂY theo schema Maintenance.images (đã thống nhất với A) =====
-const IMAGE_STORAGE = 'object'; // 'object' -> { url, publicId } | 'url' -> chỉ lưu chuỗi URL
+const IMAGE_STORAGE = 'url'; // 'object' -> { url, publicId } | 'url' -> chỉ lưu chuỗi URL
 // ============================================================================
 const UPLOAD_FOLDER = 'boarding-house/maintenance';
 
