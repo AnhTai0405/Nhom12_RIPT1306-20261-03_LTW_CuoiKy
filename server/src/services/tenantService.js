@@ -123,6 +123,7 @@ const updateProfile = (userId, updates) =>
     .lean();
 
 module.exports = {
+  findActiveContract,
   getTenantContract,
   getTenantRoom,
   getTenantDashboard,
