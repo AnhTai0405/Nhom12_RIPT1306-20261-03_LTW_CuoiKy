@@ -1,5 +1,5 @@
 import { formatCurrency, formatDate } from '../../utils/format';
-import { getTenantContract } from '../../api/tenantApi';
+import { getTenantContract } from '../../api/tenantPortalApi';
 import useTenantResource from '../../hooks/useTenantResource';
 import PageState from '../../components/tenant/PageState';
 import DetailList from '../../components/tenant/DetailList';

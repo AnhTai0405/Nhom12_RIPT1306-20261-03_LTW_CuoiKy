@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getTenantInvoiceById } from '../../api/tenantApi';
+import { getTenantInvoiceById } from '../../api/tenantPortalApi';
 import useTenantResource from '../../hooks/useTenantResource';
 import { formatCurrency, formatDate } from '../../utils/format';
 import { formatPeriod } from '../../utils/invoice';
