@@ -7,6 +7,8 @@ import { formatPeriod } from '../../utils/invoice';
 import PageState from '../../components/tenant/PageState';
 import InvoiceStatusBadge from '../../components/tenant/InvoiceStatusBadge';
 import './tenant.css';
+import { getTenantProfile } from '../../api/tenantPortalApi';
+import DownloadInvoicePdfButton from '../../components/tenant/DownloadInvoicePdfButton';
 
 const money = (value) => (Number.isFinite(value) ? formatCurrency(value) : '—');
 const number = (value) => (Number.isFinite(value) ? value : '—');
@@ -26,6 +28,7 @@ const TenantInvoiceDetail = () => {
   const { id } = useParams();
   const fetchInvoice = useCallback((options) => getTenantInvoiceById(id, options), [id]);
   const { data: invoice, loading, error, notFound, reload } = useTenantResource(fetchInvoice);
+  const { data: profile } = useTenantResource(getTenantProfile);
 
   return (
     <section className="tenant-page" aria-labelledby="invoice-title">
@@ -48,6 +51,7 @@ const TenantInvoiceDetail = () => {
             <p>
               {invoice.roomNumber ? `Phòng ${invoice.roomNumber} · ` : ''}
               Phát hành {formatDate(invoice.issuedAt)}
+              <DownloadInvoicePdfButton invoice={invoice} tenantName={invoice.tenantName || profile?.fullName} />
             </p>
 
             <div className="tenant-table-wrap">

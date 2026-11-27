@@ -28,9 +28,10 @@ const normalizeMeter = (meter = {}) => {
   };
 };
 
-// ===== CHỈNH Ở ĐÂY nếu response của A khác =====
 export const normalizeInvoice = (invoice) => ({
   id: invoice._id,
+  code: invoice.code ?? invoice.invoiceCode,
+  tenantName: invoice.tenantName ?? invoice.tenantId?.fullName,
   month: invoice.month,
   year: invoice.year,
   status: invoice.status,
