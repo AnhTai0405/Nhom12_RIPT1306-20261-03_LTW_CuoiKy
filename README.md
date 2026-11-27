@@ -1,191 +1,205 @@
-
-# Boarding House Management - Nhóm 13
+# Boarding House Management – Nhóm 13
 
 ## 1. Giới thiệu
 
-Hệ thống quản lý nhà trọ hỗ trợ chủ trọ và người thuê
-quản lý phòng, hợp đồng, điện nước, hóa đơn và sửa chữa.
+Boarding House Management là hệ thống quản lý nhà trọ trực tuyến, hỗ trợ chủ trọ quản lý hoạt động kinh doanh và người thuê theo dõi thông tin thuê trọ, hợp đồng, điện nước, hóa đơn và yêu cầu sửa chữa.
 
-Đồ án cuối kỳ môn Lập trình Web.
+Đồ án cuối kỳ môn Lập trình Web – Học viện Công nghệ Bưu chính Viễn thông (PTIT).
 
-## 2. Công nghệ sử dụng
+## 2. Chức năng hệ thống
+
+### Khách truy cập (Guest)
+
+- Xem danh sách phòng trọ còn trống.
+- Tìm kiếm phòng theo mã phòng hoặc mô tả.
+- Lọc theo giá thuê và diện tích.
+- Phân trang danh sách phòng.
+- Xem chi tiết thông tin và hình ảnh phòng.
+- Gửi thông tin liên hệ cho chủ trọ.
+- Đăng ký và đăng nhập tài khoản.
+
+### Chủ trọ (Owner)
+
+- Dashboard tổng quan hoạt động kinh doanh.
+- Quản lý dãy trọ.
+- Quản lý phòng trọ.
+- Quản lý người thuê.
+- Quản lý hợp đồng, gia hạn và chấm dứt hợp đồng.
+- Quản lý chỉ số điện nước theo tháng.
+- Nhập chỉ số điện nước hàng loạt.
+- Tạo hóa đơn và tự động tính các khoản phí.
+- Xác nhận thanh toán hóa đơn.
+- In hóa đơn.
+- Quản lý yêu cầu sửa chữa.
+- Theo dõi và xử lý liên hệ từ khách hàng.
+- Thống kê doanh thu, công nợ và tỷ lệ lấp đầy.
+- Biểu đồ doanh thu 12 tháng.
+- Lọc báo cáo theo năm và dãy trọ.
+
+### Người thuê (Tenant)
+
+- Dashboard cá nhân.
+- Xem thông tin phòng đang thuê.
+- Xem thông tin hợp đồng.
+- Xem danh sách và chi tiết hóa đơn.
+- Theo dõi trạng thái thanh toán.
+- Tải hóa đơn PDF hỗ trợ tiếng Việt.
+- Gửi yêu cầu sửa chữa kèm hình ảnh.
+- Theo dõi trạng thái xử lý yêu cầu.
+- Hủy yêu cầu sửa chữa đang chờ xử lý.
+- Xem và cập nhật thông tin cá nhân.
+
+### Chức năng chung
+
+- Xác thực bằng JWT.
+- Phân quyền Owner, Tenant và Guest.
+- Kiểm tra dữ liệu đầu vào.
+- Light Mode và Dark Mode.
+- Lưu lựa chọn giao diện.
+- Giao diện thích ứng với kích thước màn hình.
+- Xử lý trạng thái loading, error và empty.
+
+## 3. Công nghệ sử dụng
 
 ### Frontend
-- React
-- Vite
-- React Router
-- Redux Toolkit
-- Axios
-- CSS
+
+| Công nghệ | Mục đích |
+|---|---|
+| React 19 | Xây dựng giao diện |
+| Vite 8 | Development server và build |
+| React Router 7 | Điều hướng và bảo vệ route |
+| Redux Toolkit | Quản lý trạng thái |
+| Axios | Giao tiếp REST API |
+| jsPDF | Xuất hóa đơn PDF |
+| CSS | Thiết kế giao diện và Dark Mode |
+| Oxlint | Kiểm tra chất lượng mã nguồn |
 
 ### Backend
-- Node.js
-- Express.js
-- MongoDB Atlas
-- Mongoose
-- JWT Authentication
-- bcrypt
-- Helmet
 
-## 3. Cấu trúc dự án
+| Công nghệ | Mục đích |
+|---|---|
+| Node.js | Môi trường thực thi |
+| Express.js 5 | Xây dựng REST API |
+| MongoDB Atlas | Cơ sở dữ liệu |
+| Mongoose 9 | Quản lý schema và truy vấn |
+| JSON Web Token | Xác thực người dùng |
+| bcryptjs | Băm mật khẩu |
+| Cloudinary | Lưu trữ hình ảnh |
+| Multer | Tiếp nhận file upload |
+| Helmet | Bảo mật HTTP headers |
+| Express Validator | Kiểm tra dữ liệu |
+| Express Rate Limit | Giới hạn tần suất request |
+| Node Test Runner | Kiểm thử tự động |
+
+## 4. Kiến trúc hệ thống
+
+Hệ thống sử dụng kiến trúc Client–Server.
+
+    React Client
+         |
+       Axios
+         |
+      REST API
+         |
+    Express Router
+         |
+     Middleware
+         |
+     Controller
+         |
+      Service
+         |
+    Mongoose Model
+         |
+     MongoDB Atlas
+
+Cloudinary được sử dụng để lưu trữ hình ảnh cho các chức năng upload tương ứng.
+
+## 5. Cấu trúc thư mục
 
     Nhom13_LTW_CuoiKy/
     ├── client/
-    │   └── src/
-    │       ├── api/
-    │       ├── components/
-    │       ├── layouts/
-    │       ├── pages/
-    │       ├── routes/
-    │       ├── store/
-    │       └── styles/
+    │   ├── public/
+    │   ├── src/
+    │   │   ├── api/
+    │   │   ├── assets/
+    │   │   ├── components/
+    │   │   ├── context/
+    │   │   ├── hooks/
+    │   │   ├── layouts/
+    │   │   ├── pages/
+    │   │   ├── routes/
+    │   │   ├── store/
+    │   │   ├── styles/
+    │   │   └── utils/
+    │   ├── .env.example
+    │   └── package.json
     ├── server/
-    │   └── src/
-    │       ├── config/
-    │       ├── controllers/
-    │       ├── middlewares/
-    │       ├── models/
-    │       ├── routes/
-    │       ├── services/
-    │       └── utils/
+    │   ├── src/
+    │   │   ├── config/
+    │   │   ├── controllers/
+    │   │   ├── middlewares/
+    │   │   ├── models/
+    │   │   ├── routes/
+    │   │   ├── seed/
+    │   │   ├── services/
+    │   │   └── utils/
+    │   ├── tests/
+    │   ├── .env.example
+    │   └── package.json
     ├── docs/
-    │   └── API_CONTRACT.md
+    ├── .gitignore
     └── README.md
 
-## 4. Yêu cầu môi trường
+## 6. Yêu cầu môi trường
 
-- Node.js 22.12+ hoặc phiên bản tương thích
-- npm
-- Git
-- MongoDB Atlas
-- Visual Studio Code
+- Node.js 22.12+ hoặc phiên bản tương thích với các dependency.
+- npm.
+- Git.
+- MongoDB Atlas hoặc MongoDB được cấu hình phù hợp.
+- Cloudinary cho chức năng upload ảnh.
+- PowerShell đối với bộ Smoke Test module C.
 
-## 5. Cài đặt Backend
+## 7. Hướng dẫn cài đặt
 
-Mở terminal tại thư mục gốc:
+### 7.1. Clone repository
 
-    cd server
-    npm ci
-    Copy-Item .env.example .env
+    git clone https://github.com/AnhTai0405/Nhom13_LTW_CuoiKy.git
+    cd Nhom13_LTW_CuoiKy
 
-Điền thông tin MongoDB và JWT_SECRET vào file .env.
+Repository riêng tư yêu cầu tài khoản GitHub được cấp quyền truy cập.
 
-Tạo JWT_SECRET bằng lệnh:
+### 7.2. Cài đặt thư viện
+
+Chạy tại thư mục gốc:
+
+    npm --prefix server ci
+    npm --prefix client ci
+
+### 7.3. Cấu hình Backend
+
+Tạo file cấu hình từ file mẫu nếu chưa có:
+
+    Copy-Item server/.env.example server/.env
+
+Các biến môi trường:
+
+| Biến | Mục đích |
+|---|---|
+| PORT | Cổng Backend |
+| CLIENT_URL | Địa chỉ Frontend được phép kết nối |
+| MONGODB_URI | Chuỗi kết nối MongoDB |
+| NODE_ENV | Môi trường thực thi |
+| JWT_SECRET | Khóa ký JWT |
+| JWT_EXPIRES_IN | Thời hạn JWT |
+| CLOUDINARY_CLOUD_NAME | Tên Cloudinary cloud |
+| CLOUDINARY_API_KEY | API Key |
+| CLOUDINARY_API_SECRET | API Secret |
+
+Tạo JWT Secret:
 
     node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 
-Khởi động Backend:
+Điền các giá trị hợp lệ vào server/.env.
 
-    npm run dev
-
-Backend URL:
-
-    http://localhost:5000
-
-Health check:
-
-    http://localhost:5000/api/health
-
-## 6. Cài đặt Frontend
-
-Mở terminal mới tại thư mục gốc:
-
-    cd client
-    npm ci
-    Copy-Item .env.example .env
-    npm run dev
-
-Frontend URL:
-
-    http://localhost:5173
-
-## 7. Chức năng hệ thống
-
-### Chủ trọ
-
-- Dashboard
-- Quản lý dãy trọ
-- Quản lý phòng trọ
-- Quản lý người thuê
-- Quản lý hợp đồng
-- Quản lý điện nước
-- Quản lý hóa đơn
-- Quản lý yêu cầu sửa chữa
-
-### Người thuê
-
-- Dashboard
-- Xem thông tin phòng
-- Xem hợp đồng
-- Xem hóa đơn
-- Gửi yêu cầu sửa chữa
-- Quản lý thông tin cá nhân
-
-## 8. Git Workflow
-
-Không lập trình trực tiếp trên main.
-
-Mỗi thành viên sử dụng branch riêng.
-
-Trước khi bắt đầu công việc:
-
-    git fetch origin
-    git switch develop
-    git pull origin develop
-
-Tạo branch chức năng:
-
-    git switch -c feature/ten-chuc-nang
-
-Sau khi hoàn thành:
-
-    git add .
-    git commit -m "feat: describe feature"
-    git push -u origin feature/ten-chuc-nang
-
-Tạo Pull Request vào develop.
-
-Trưởng nhóm kiểm tra trước khi merge.
-
-## 9. Commit Convention
-
-- feat: thêm chức năng
-- fix: sửa lỗi
-- docs: cập nhật tài liệu
-- style: chỉnh giao diện hoặc định dạng
-- refactor: cải thiện cấu trúc code
-- test: bổ sung kiểm thử
-- chore: cấu hình dự án
-
-## 10. API Documentation
-
-Xem tài liệu:
-
-docs/API_CONTRACT.md
-
-## 11. Security
-
-- Không commit file .env.
-- Không commit node_modules.
-- Không công khai mật khẩu hoặc JWT_SECRET.
-- Kiểm tra quyền truy cập tại Backend.
-- Kiểm tra dữ liệu trước khi lưu.
-- Không trả password trong API response.
-
-## 12. Project Status
-
-Đã xây dựng:
-
-- Project structure
-- MongoDB connection
-- Authentication
-- JWT authorization
-- Role-based access control
-- Redux store
-- Axios configuration
-- Protected routes
-- Owner and Tenant layouts
-- Database models
-- API contract
-
-Các chức năng nghiệp vụ đang được phát triển.
+Không sử dụng giá trị mẫu làm khóa
