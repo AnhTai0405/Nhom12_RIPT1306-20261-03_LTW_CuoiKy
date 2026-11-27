@@ -1,4 +1,3 @@
-
 export const INVOICE_STATUS_LABELS = {
   unpaid: "Chưa thanh toán",
   paid: "Đã thanh toán",
@@ -31,14 +30,10 @@ export const formatPeriod = (month, year) =>
 
 const normalizeMeter = (meter = {}, amount) => {
   const oldReading =
-    meter.oldReading ??
-    meter.previous ??
-    meter.old;
+    meter.oldReading ?? meter.previous ?? meter.old;
 
   const newReading =
-    meter.newReading ??
-    meter.current ??
-    meter.new;
+    meter.newReading ?? meter.current ?? meter.new;
 
   return {
     oldReading,
@@ -46,51 +41,45 @@ const normalizeMeter = (meter = {}, amount) => {
     unitPrice: meter.unitPrice ?? meter.price,
     amount: amount ?? meter.amount ?? meter.total,
     usage:
-      Number.isFinite(oldReading) &&
+      meter.usage ??
+      (Number.isFinite(oldReading) &&
       Number.isFinite(newReading)
         ? newReading - oldReading
-        : undefined,
+        : undefined),
   };
 };
 
 export const normalizeInvoice = (invoice) => ({
   id: invoice._id ?? invoice.id,
-
+  code: invoice.code ?? invoice.invoiceCode,
+  tenantName: invoice.tenantName ?? invoice.tenantId?.fullName,
   month: invoice.month,
   year: invoice.year,
   status: invoice.status,
-
   roomNumber:
     invoice.roomNumber ??
     invoice.roomId?.roomNumber,
-
   roomRent:
     invoice.roomFee ??
     invoice.roomRent ??
     invoice.rentAmount ??
     invoice.rent,
-
   electricity: normalizeMeter(
-    invoice.electricity,
+    invoice.electricity ?? {},
     invoice.electricityFee
   ),
-
   water: normalizeMeter(
-    invoice.water,
+    invoice.water ?? {},
     invoice.waterFee
   ),
-
   serviceFee:
     invoice.otherFee ??
     invoice.serviceFee ??
     0,
-
   totalAmount: invoice.totalAmount,
-
   issuedAt:
     invoice.issuedAt ??
     invoice.createdAt,
-
   dueDate: invoice.dueDate,
   paidAt: invoice.paidAt,
   note: invoice.note,

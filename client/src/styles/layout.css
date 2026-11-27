@@ -5,8 +5,8 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 #root {
@@ -23,7 +23,7 @@ body {
   min-height: 64px;
   padding: 16px 24px;
   background: #172554;
-  color: white;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -32,8 +32,8 @@ body {
 
 .brand {
   font-size: 20px;
-  font-weight: bold;
-  color: white;
+  font-weight: 700;
+  color: #ffffff;
   text-decoration: none;
 }
 
@@ -42,17 +42,28 @@ body {
   border: none;
   border-radius: 6px;
   background: #dc2626;
-  color: white;
+  color: #ffffff;
   cursor: pointer;
+}
+
+.app-header button.theme-toggle {
+  background: #334155;
+  color: #ffffff;
+  border: 1px solid #64748b;
+}
+
+.app-header button.theme-toggle:hover {
+  background: #475569;
 }
 
 .guest-nav {
   display: flex;
+  align-items: center;
   gap: 24px;
 }
 
 .guest-nav a {
-  color: white;
+  color: #ffffff;
   text-decoration: none;
 }
 
@@ -60,22 +71,27 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--color-bg);
 }
 
 .guest-content {
   flex: 1;
+  min-width: 0;
   padding: 32px;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .app-footer {
   background: #172554;
-  color: white;
+  color: #ffffff;
   text-align: center;
   padding: 20px;
 }
 
 .dashboard-layout {
   min-height: 100vh;
+  background: var(--color-bg);
 }
 
 .dashboard-body {
@@ -103,23 +119,25 @@ body {
   border-radius: 6px;
   color: #e2e8f0;
   text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
 .menu-link:hover {
   background: #334155;
-  color: white;
+  color: #ffffff;
 }
 
 .menu-link.active {
   background: #2563eb;
-  color: white;
+  color: #ffffff;
 }
 
 .dashboard-content {
   flex: 1;
   min-width: 0;
   padding: 24px;
-  background: #f1f5f9;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 @media (max-width: 768px) {
@@ -141,5 +159,24 @@ body {
 
   .guest-nav {
     gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .guest-content {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .app-header,
+  .sidebar,
+  .app-footer {
+    display: none;
+  }
+
+  .dashboard-content {
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
   }
 }

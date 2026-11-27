@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const Invoice = require("../models/Invoice");
 const MeterReading = require("../models/MeterReading");
@@ -24,6 +23,19 @@ const populateRoom = (query) =>
       select: "name address",
     },
   });
+
+const calculateUnitPrice = (amount, usage) => {
+  if (
+    !Number.isFinite(amount) ||
+    !Number.isFinite(usage) ||
+    usage <= 0 ||
+    amount < 0
+  ) {
+    return undefined;
+  }
+
+  return amount / usage;
+};
 
 const getInvoices = async (req, res, next) => {
   try {
@@ -179,11 +191,21 @@ const getInvoiceById = async (req, res, next) => {
 
     const electricityUsage = reading
       ? reading.electricityNew - reading.electricityOld
-      : 0;
+      : undefined;
 
     const waterUsage = reading
       ? reading.waterNew - reading.waterOld
-      : 0;
+      : undefined;
+
+    const electricityUnitPrice = calculateUnitPrice(
+      invoice.electricityFee,
+      electricityUsage
+    );
+
+    const waterUnitPrice = calculateUnitPrice(
+      invoice.waterFee,
+      waterUsage
+    );
 
     return res.status(200).json({
       success: true,
@@ -195,14 +217,16 @@ const getInvoiceById = async (req, res, next) => {
         electricity: {
           oldReading: reading?.electricityOld,
           newReading: reading?.electricityNew,
-          usage: reading ? electricityUsage : undefined,
+          usage: electricityUsage,
+          unitPrice: electricityUnitPrice,
           amount: invoice.electricityFee,
         },
 
         water: {
           oldReading: reading?.waterOld,
           newReading: reading?.waterNew,
-          usage: reading ? waterUsage : undefined,
+          usage: waterUsage,
+          unitPrice: waterUnitPrice,
           amount: invoice.waterFee,
         },
       },

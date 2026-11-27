@@ -8,6 +8,7 @@ import {
 import { useDispatch } from "react-redux";
 import { logout } from "../store/authSlice";
 import "../styles/layout.css";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 const menu = [
   { path: "/owner", label: "Tổng quan" },
@@ -37,13 +38,12 @@ export default function OwnerLayout() {
   return (
     <div className="dashboard-layout">
       <header className="app-header">
-        <span className="brand">
-          Boarding House - Owner
-        </span>
+        <span className="brand">Boarding House - Owner</span>
 
-        <button onClick={handleLogout}>
-          Đăng xuất
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <ThemeToggle />
+          <button onClick={handleLogout}>Đăng xuất</button>
+        </div>
       </header>
 
       <div className="dashboard-body">

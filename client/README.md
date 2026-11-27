@@ -1,16 +1,64 @@
-# React + Vite
+# Boarding House Management – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend của hệ thống quản lý nhà trọ Nhóm 13.
 
-Currently, two official plugins are available:
+## Công nghệ
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19
+- Vite 8
+- React Router 7
+- Redux Toolkit
+- Axios
+- jsPDF
+- CSS
+- Oxlint
 
-## React Compiler
+## Cài đặt
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+    npm ci
 
-## Expanding the Oxlint configuration
+Tạo file .env từ .env.example nếu chưa có:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+    Copy-Item .env.example .env
+
+Cấu hình API:
+
+    VITE_API_URL=http://localhost:5000/api
+
+## Khởi động
+
+    npm run dev
+
+Website development:
+
+    http://localhost:5173
+
+## Kiểm tra mã nguồn
+
+    npm run lint
+
+## Build production
+
+    npm run build
+
+Thư mục build: dist.
+
+## Chạy thử production build
+
+    npm run preview
+
+## Chức năng
+
+- Guest Portal.
+- Owner Dashboard.
+- Tenant Portal.
+- Authentication và Protected Routes.
+- Quản lý nhà trọ, hợp đồng, điện nước và hóa đơn.
+- Xuất hóa đơn PDF.
+- Quản lý yêu cầu sửa chữa.
+- Quản lý liên hệ khách hàng.
+- Light Mode và Dark Mode.
+
+Không commit node_modules, dist hoặc file .env.
+
+Xem README tại thư mục gốc để biết hướng dẫn đầy đủ.

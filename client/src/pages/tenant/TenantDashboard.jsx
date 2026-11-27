@@ -1,5 +1,5 @@
 import { formatCurrency } from '../../utils/format';
-import { getTenantDashboard } from '../../api/tenantApi';
+import { getTenantDashboard } from '../../api/tenantPortalApi';
 import useTenantResource from '../../hooks/useTenantResource';
 import PageState from '../../components/tenant/PageState';
 import StatCard from '../../components/tenant/StatCard';

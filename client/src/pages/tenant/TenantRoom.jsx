@@ -1,5 +1,5 @@
 import { formatCurrency, getFirstImageUrl } from '../../utils/format';
-import { getTenantRoom } from '../../api/tenantApi';
+import { getTenantRoom } from '../../api/tenantPortalApi';
 import useTenantResource from '../../hooks/useTenantResource';
 import PageState from '../../components/tenant/PageState';
 import DetailList from '../../components/tenant/DetailList';

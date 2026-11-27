@@ -248,3 +248,22 @@
   font-size: 1.05rem;
   font-weight: 700;
 }
+.invoice-pdf {
+  margin: 0.75rem 0;
+}
+
+.invoice-pdf button {
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-primary, #2563eb);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.invoice-pdf button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
