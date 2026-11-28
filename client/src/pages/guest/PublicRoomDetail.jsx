@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { getPublicRoomById } from "../../api/publicApi";
 import RoomGallery from "../../components/public/RoomGallery";
 import RoomDetail from "../../components/public/RoomDetail";
 import ContactForm from "../../components/public/ContactForm";
+import RentalRequestForm from "../../components/public/RentalRequestForm";
 import "./PublicRoomDetail.css";
 
 const PublicRoomDetail = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const { user } = useSelector((state) => state.auth);
+
+  const backPath = location.pathname.startsWith("/tenant/")
+    ? "/tenant/find-room"
+    : "/";
 
   const [{ room, loading, error, notFound }, setState] =
     useState({
@@ -64,7 +72,10 @@ const PublicRoomDetail = () => {
 
   return (
     <section className="room-detail-page">
-      <Link to="/" className="room-detail-page__back">
+      <Link
+        to={backPath}
+        className="room-detail-page__back"
+      >
         ← Quay lại danh sách phòng
       </Link>
 
@@ -100,7 +111,15 @@ const PublicRoomDetail = () => {
 
           <div className="room-detail-page__side">
             <RoomDetail room={room} />
-            <ContactForm roomId={room._id} />
+
+            <RentalRequestForm
+              key={room._id}
+              roomId={room._id}
+            />
+
+            {!user && (
+              <ContactForm roomId={room._id} />
+            )}
           </div>
         </div>
       )}

@@ -6,6 +6,8 @@ import ThemeToggle from "../components/common/ThemeToggle";
 
 const menu = [
   { path: "/tenant", label: "Tổng quan" },
+  { path: "/tenant/find-room", label: "Tìm phòng trọ" },
+  { path: "/tenant/rental-requests", label: "Yêu cầu thuê phòng" },
   { path: "/tenant/room", label: "Phòng của tôi" },
   { path: "/tenant/contract", label: "Hợp đồng" },
   { path: "/tenant/invoices", label: "Hóa đơn" },

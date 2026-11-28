@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const contactSchema = new mongoose.Schema(
@@ -14,6 +13,18 @@ const contactSchema = new mongoose.Schema(
       ref: "User",
       required: true,
       index: true,
+    },
+
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    type: {
+      type: String,
+      enum: ["contact", "rental"],
+      default: "contact",
     },
 
     name: {
@@ -56,7 +67,15 @@ contactSchema.index({
   createdAt: -1,
 });
 
-module.exports = mongoose.model(
-  "Contact",
-  contactSchema
+contactSchema.index(
+  { tenantId: 1, roomId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      type: "rental",
+      status: { $in: ["new", "contacted"] },
+    },
+  }
 );
+
+module.exports = mongoose.model("Contact", contactSchema);
