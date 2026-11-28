@@ -4,9 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test --test-concurrency=1",
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test:auth": "node --test tests/auth.test.js",
+    "test:tenant": "node --test tests/tenant.test.js",
+    "test:contract": "node --test tests/contract.test.js",
+    "test:meter": "node --test tests/meterReading.test.js",
+    "test:invoice": "node --test tests/invoice.test.js"
   },
   "keywords": [],
   "author": "",

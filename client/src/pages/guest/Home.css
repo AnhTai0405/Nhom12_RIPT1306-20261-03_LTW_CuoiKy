@@ -1,0 +1,47 @@
+.home-hero {
+  padding: clamp(2rem, 8vw, 5rem) 1rem;
+  text-align: center;
+  color: #ffffff;
+  background: var(--color-hero-bg, linear-gradient(135deg, #2563eb, #7c3aed));
+}
+
+.home-hero h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.6rem, 5vw, 2.75rem);
+}
+
+.home-hero p {
+  margin: 0 auto 1.5rem;
+  max-width: 40rem;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+}
+
+.home-hero__cta {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-primary, #2563eb);
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+.home-rooms {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+  scroll-margin-top: 1rem;
+}
+
+.home-rooms__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.home-rooms__error {
+  padding: 1rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 8px;
+}

@@ -1,7 +1,14 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+
+import {
+  NavLink,
+  Outlet,
+  useNavigate,
+} from "react-router-dom";
+
 import { useDispatch } from "react-redux";
 import { logout } from "../store/authSlice";
 import "../styles/layout.css";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 const menu = [
   { path: "/owner", label: "Tổng quan" },
@@ -12,6 +19,7 @@ const menu = [
   { path: "/owner/meters", label: "Điện nước" },
   { path: "/owner/invoices", label: "Hóa đơn" },
   { path: "/owner/maintenance", label: "Sửa chữa" },
+  { path: "/owner/contacts", label: "Liên hệ" },
   { path: "/owner/reports", label: "Thống kê" },
 ];
 
@@ -21,19 +29,21 @@ export default function OwnerLayout() {
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate("/login", { replace: true });
+
+    navigate("/login", {
+      replace: true,
+    });
   };
 
   return (
     <div className="dashboard-layout">
       <header className="app-header">
-        <span className="brand">
-          Boarding House - Owner
-        </span>
+        <span className="brand">Boarding House - Owner</span>
 
-        <button onClick={handleLogout}>
-          Đăng xuất
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <ThemeToggle />
+          <button onClick={handleLogout}>Đăng xuất</button>
+        </div>
       </header>
 
       <div className="dashboard-body">
@@ -46,7 +56,9 @@ export default function OwnerLayout() {
               to={item.path}
               end={item.path === "/owner"}
               className={({ isActive }) =>
-                isActive ? "menu-link active" : "menu-link"
+                isActive
+                  ? "menu-link active"
+                  : "menu-link"
               }
             >
               {item.label}

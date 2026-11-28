@@ -1,0 +1,225 @@
+.mt-form {
+  margin: 1rem 0 2rem;
+  padding: 1rem;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+  max-width: 640px;
+}
+
+.mt-form h2 {
+  margin-top: 0;
+}
+
+.mt-form__field {
+  margin-bottom: 1rem;
+}
+
+.mt-form__field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.mt-form__field input,
+.mt-form__field textarea,
+.mt-form__field select,
+.mt-toolbar select,
+.mt-item__actions textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  color: var(--color-text, #1f2937);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 8px;
+}
+
+.mt-form__field [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.mt-form__field small {
+  display: block;
+  text-align: right;
+  color: var(--color-muted-text, #6b7280);
+}
+
+.mt-form__error {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #dc2626;
+}
+
+.mt-form__success {
+  margin: 0.75rem 0 0;
+  color: #15803d;
+}
+
+.mt-form > button[type='submit'] {
+  padding: 0.6rem 1.25rem;
+  font: inherit;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--color-primary, #2563eb);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mt-form > button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.mt-toolbar label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.mt-toolbar select {
+  width: auto;
+  min-width: 160px;
+}
+
+.mt-owner {
+  max-width: 900px;
+  color: var(--color-text, #1f2937);
+}
+
+.mt-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-item {
+  padding: 1rem;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+}
+
+.mt-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mt-item__meta {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: var(--color-muted-text, #6b7280);
+}
+
+.mt-item__text {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mt-item__note {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-muted-bg, #f3f4f6);
+  border-radius: 8px;
+}
+
+.mt-item__actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.mt-item__actions label {
+  font-weight: 600;
+}
+
+.mt-item__actions button,
+.mt-item__cancel {
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mt-item__actions button {
+  color: #ffffff;
+  background: var(--color-primary, #2563eb);
+  border: 0;
+}
+
+.mt-item__cancel {
+  margin-top: 0.5rem;
+  color: #b91c1c;
+  background: transparent;
+  border: 1px solid #fca5a5;
+}
+
+.mt-item__actions button:disabled,
+.mt-item__cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mt-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.mt-badge--pending { color: #92400e; background: #fef3c7; }
+.mt-badge--processing { color: #1e40af; background: #dbeafe; }
+.mt-badge--completed { color: #166534; background: #dcfce7; }
+.mt-badge--rejected { color: #991b1b; background: #fee2e2; }
+
+.mt-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-images img {
+  display: block;
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--color-muted-bg, #f3f4f6);
+}
+
+/* PageState dùng hai class này; trang chủ trọ không nạp tenant.css */
+.tenant-empty,
+.tenant-error {
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.tenant-empty {
+  background: var(--color-muted-bg, #f3f4f6);
+}
+
+.tenant-error {
+  color: #b91c1c;
+  background: #fee2e2;
+}

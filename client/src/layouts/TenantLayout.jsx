@@ -2,9 +2,12 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { logout } from "../store/authSlice";
 import "../styles/layout.css";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 const menu = [
   { path: "/tenant", label: "Tổng quan" },
+  { path: "/tenant/find-room", label: "Tìm phòng trọ" },
+  { path: "/tenant/rental-requests", label: "Yêu cầu thuê phòng" },
   { path: "/tenant/room", label: "Phòng của tôi" },
   { path: "/tenant/contract", label: "Hợp đồng" },
   { path: "/tenant/invoices", label: "Hóa đơn" },
@@ -24,13 +27,12 @@ export default function TenantLayout() {
   return (
     <div className="dashboard-layout">
       <header className="app-header">
-        <span className="brand">
-          Boarding House - Tenant
-        </span>
+        <span className="brand">Boarding House - Tenant</span>
 
-        <button onClick={handleLogout}>
-          Đăng xuất
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <ThemeToggle />
+          <button onClick={handleLogout}>Đăng xuất</button>
+        </div>
       </header>
 
       <div className="dashboard-body">

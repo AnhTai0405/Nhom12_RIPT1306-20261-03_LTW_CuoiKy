@@ -1,0 +1,85 @@
+.owner-contacts {
+  max-width: 900px;
+  color: var(--color-text, #1f2937);
+}
+
+.owner-contacts__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.owner-contacts select {
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--color-text, #1f2937);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 8px;
+}
+
+.owner-contacts__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-contacts__item {
+  padding: 1rem;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+}
+
+.owner-contacts__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.owner-contacts__room,
+.owner-contacts__time {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: var(--color-muted-text, #6b7280);
+}
+
+.owner-contacts__message {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.owner-contacts__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.owner-contacts__actions button {
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  color: #b91c1c;
+  background: transparent;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.owner-contacts__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.owner-contacts__error {
+  padding: 0.75rem 1rem;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 8px;
+}
