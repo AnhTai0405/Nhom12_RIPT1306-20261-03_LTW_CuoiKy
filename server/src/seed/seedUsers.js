@@ -33,6 +33,7 @@ const seedUsers = async () => {
       "boarding_house",
       "boarding_house_dev_b",
       "boarding_house_dev_c",
+      "boarding_house_rental_test",
     ];
 
     if (!allowedDatabases.includes(mongoose.connection.name)) {

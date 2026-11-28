@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { deleteContact, getOwnerContacts, updateContactStatus } from '../../api/contactApi';
 import PublicPagination from '../../components/public/PublicPagination';
 import './OwnerContacts.css';
@@ -96,7 +97,7 @@ const OwnerContacts = () => {
 
   return (
     <section className="owner-contacts" aria-labelledby="owner-contacts-title">
-      <h1 id="owner-contacts-title">Liên hệ từ khách</h1>
+      <h1 id="owner-contacts-title">Liên hệ và yêu cầu thuê phòng</h1>
 
       <div className="owner-contacts__toolbar">
         <label htmlFor="contact-status-filter">Lọc theo trạng thái</label>
@@ -147,6 +148,39 @@ const OwnerContacts = () => {
                     Phòng {contact.roomId?.roomNumber ?? '(đã xóa)'}
                     {contact.roomId?.buildingId?.name ? ` · ${contact.roomId.buildingId.name}` : ''}
                   </p>
+                  {contact.type === "rental" ? (
+                    <div style={{ padding: "12px", margin: "10px 0", border: "1px solid #64748b", borderRadius: "8px" }}>
+                      <strong style={{ color: "#3b82f6" }}>
+                        Yêu cầu đăng ký thuê phòng
+                      </strong>
+
+                      <p>
+                        Tài khoản: {contact.tenantId?.fullName || "Không còn tồn tại"}
+                      </p>
+
+                      <p>
+                        Email: {contact.tenantId?.email || "Không xác định"}
+                      </p>
+
+                      {contact.tenantId?.email && contact.roomId?._id && contact.status !== "closed" && (
+                        <Link
+                          to="/owner/contracts"
+                          state={{
+                            rentalRequest: {
+                              roomId: contact.roomId?._id,
+                              tenantEmail: contact.tenantId?.email,
+                            },
+                          }}
+                          style={{ color: "#3b82f6", fontWeight: 600 }}
+                        >
+                          Tạo hợp đồng thuê phòng
+                        </Link>
+                      )}
+                    </div>
+                  ) : (
+                    <p>Liên hệ thông thường</p>
+                  )}
+
                   <p className="owner-contacts__message">{contact.message}</p>
                   <p className="owner-contacts__time">{formatDateTime(contact.createdAt)}</p>
 

@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import CreateContractModal from "../../components/contracts/CreateContractModal";
 import ContractDetailModal from "../../components/contracts/ContractDetailModal";
 import contractApi from "../../api/contractApi";
@@ -24,12 +25,17 @@ const formatDate = (value) =>
     : "—";
 
 export default function Contracts() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [rentalRequest, setRentalRequest] = useState(
+    () => location.state?.rentalRequest || null
+  );
   const [contracts, setContracts] = useState([]);
   const [keyword, setKeyword] = useState("");
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showCreate, setShowCreate] = useState(false);
+  const [showCreate, setShowCreate] = useState(() => !!rentalRequest);
   const [selectedContractId, setSelectedContractId] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -132,7 +138,14 @@ export default function Contracts() {
     });
   }, [contracts, keyword, status]);
 
+  const closeCreate = () => {
+    setShowCreate(false);
+    setRentalRequest(null);
+    navigate("/owner/contracts", { replace: true, state: null });
+  };
+
   const handleCreateSuccess = () => {
+    closeCreate();
     setShowCreate(false);
     setSuccessMessage("Tạo hợp đồng thành công!");
     setKeyword("");
@@ -385,7 +398,9 @@ export default function Contracts() {
 
       {showCreate && (
         <CreateContractModal
-          onClose={() => setShowCreate(false)}
+          initialRoomId={rentalRequest?.roomId}
+          initialTenantEmail={rentalRequest?.tenantEmail}
+          onClose={closeCreate}
           onSuccess={handleCreateSuccess}
         />
       )}

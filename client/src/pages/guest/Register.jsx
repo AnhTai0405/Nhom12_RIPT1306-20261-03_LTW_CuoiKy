@@ -1,13 +1,18 @@
 
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { register, clearError } from "../../store/authSlice";
 import "../../styles/auth.css";
 
 export default function Register() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect") || "";
+  const target = /^\/tenant\/find-room\/[a-fA-F0-9]{24}$/.test(redirect)
+    ? redirect
+    : "/tenant";
 
   const { loading, error } = useSelector(
     (state) => state.auth
@@ -77,7 +82,7 @@ export default function Register() {
         })
       ).unwrap();
 
-      navigate("/tenant", { replace: true });
+      navigate(target, { replace: true });
     } catch {
       return;
     }
@@ -194,7 +199,7 @@ export default function Register() {
 
         <div className="auth-footer">
           Đã có tài khoản?{" "}
-          <Link to="/login">Đăng nhập ngay</Link>
+          <Link to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}>Đăng nhập ngay</Link>
 
           <Link className="auth-back" to="/">
             Về trang chủ

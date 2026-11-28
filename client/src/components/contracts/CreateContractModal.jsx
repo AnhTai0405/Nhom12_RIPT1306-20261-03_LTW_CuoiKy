@@ -13,6 +13,8 @@ const localDate = (date) => {
 export default function CreateContractModal({
   onClose,
   onSuccess,
+  initialRoomId = "",
+  initialTenantEmail = "",
 }) {
   const [today] = useState(() => new Date());
 
@@ -28,7 +30,7 @@ export default function CreateContractModal({
 
     return {
       roomId: "",
-      tenantEmail: "",
+      tenantEmail: initialTenantEmail,
       startDate: localDate(today),
       endDate: localDate(nextYear),
       monthlyRent: "",
@@ -45,7 +47,25 @@ export default function CreateContractModal({
         const response = await contractApi.getOptions();
 
         if (!cancelled) {
-          setRooms(response.data.data.rooms || []);
+          const availableRooms = response.data.data.rooms || [];
+          setRooms(availableRooms);
+
+          if (initialRoomId) {
+            const selectedRoom = availableRooms.find(
+              (room) => room._id === initialRoomId
+            );
+
+            if (selectedRoom) {
+              setForm((prev) => ({
+                ...prev,
+                roomId: selectedRoom._id,
+                monthlyRent: selectedRoom.price,
+                deposit: selectedRoom.price,
+              }));
+            } else {
+              setError("Phòng được yêu cầu không còn trống.");
+            }
+          }
         }
       } catch (err) {
         if (!cancelled) {
@@ -66,7 +86,7 @@ export default function CreateContractModal({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialRoomId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import Home from "../pages/guest/Home";
@@ -19,6 +18,7 @@ import OwnerContacts from "../pages/owner/OwnerContacts";
 import OwnerRepairs from "../pages/owner/OwnerRepairs";
 
 import TenantDashboard from "../pages/tenant/TenantDashboard";
+import TenantRentalRequests from "../pages/tenant/TenantRentalRequests";
 import TenantRoom from "../pages/tenant/TenantRoom";
 import TenantContract from "../pages/tenant/TenantContract";
 import TenantProfile from "../pages/tenant/TenantProfile";
@@ -30,7 +30,6 @@ import Forbidden from "../pages/errors/Forbidden";
 import NotFound from "../pages/errors/NotFound";
 
 import ProtectedRoute from "./ProtectedRoute";
-
 import GuestLayout from "../layouts/GuestLayout";
 import OwnerLayout from "../layouts/OwnerLayout";
 import TenantLayout from "../layouts/TenantLayout";
@@ -64,6 +63,9 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute roles={["tenant"]} />}>
         <Route path="/tenant" element={<TenantLayout />}>
           <Route index element={<TenantDashboard />} />
+          <Route path="find-room" element={<Home />} />
+          <Route path="rental-requests" element={<TenantRentalRequests />} />
+          <Route path="find-room/:id" element={<PublicRoomDetail />} />
           <Route path="room" element={<TenantRoom />} />
           <Route path="contract" element={<TenantContract />} />
           <Route path="invoices" element={<TenantInvoices />} />

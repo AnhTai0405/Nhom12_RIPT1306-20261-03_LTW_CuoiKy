@@ -208,6 +208,9 @@ const parseOwnerContactQuery = (query = {}) => {
 
 const populateContact = (query) =>
   query.populate({
+    path: "tenantId",
+    select: "fullName email",
+  }).populate({
     path: "roomId",
     select: "roomNumber buildingId price status",
     populate: {
