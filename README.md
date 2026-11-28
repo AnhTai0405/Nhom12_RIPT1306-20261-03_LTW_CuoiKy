@@ -611,6 +611,7 @@ Tỷ lệ trên là tỷ lệ phân công mục tiêu của nhóm.
 | [Changelog](CHANGELOG.md) | Lịch sử phiên bản |
 | [API Contract](docs/API_CONTRACT.md) | Quy ước API |
 | [Authentication](docs/AUTHENTICATION.md) | Xác thực và phân quyền |
+| [Module A Contributions](docs/contributions/A.md) | Minh chứng đóng góp trưởng nhóm |
 | [Module B](docs/B.md) | Dãy trọ, phòng trọ và thống kê |
 | [Tenant & Contract](docs/TENANT_CONTRACT.md) | Người thuê và hợp đồng |
 | [Meter Reading](docs/METER_READING.md) | Quản lý điện nước |
