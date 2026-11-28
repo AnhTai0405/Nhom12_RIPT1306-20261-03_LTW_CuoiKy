@@ -22,4 +22,3 @@ const meterReadingApi = {
 };
 
 export default meterReadingApi;
-
