@@ -428,6 +428,21 @@ Mật khẩu được thiết lập khi chạy seed và không lưu trong mã ng
 
 Các tài khoản trên thuộc database demo, không mặc định tồn tại trên website production.
 
+### Tài khoản demo trực tuyến
+
+Website: https://nhom13-ltw-cuoi-ky.vercel.app/
+
+| Vai trò | Email |
+|---|---|
+| Chủ trọ (Owner) | owner.nhom12@example.com |
+| Người thuê (Tenant) | 	tenant.nhom12@example.com |
+
+Mật khẩu demo được cung cấp riêng cho giảng viên
+trong tài liệu nộp bài.
+
+Các tài khoản này có thể đăng nhập trực tiếp trên
+website mà không cần chạy script seed.
+
 ## 11. Luồng nghiệp vụ tiêu biểu
 
 ### 11.1. Đăng ký thuê phòng
