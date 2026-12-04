@@ -4,7 +4,7 @@
 ## 1. Tổng quan
 
 Module xác thực và phân quyền của hệ thống
-Boarding House Management - Nhóm 13.
+Boarding House Management - Nhóm 12.
 
 Công nghệ sử dụng:
 

@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-Boarding House Management – Nhóm 13.
+Boarding House Management – Nhóm 12.
 
 ## [1.0.0] - Unreleased
 

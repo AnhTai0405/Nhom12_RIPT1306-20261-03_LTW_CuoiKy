@@ -1,6 +1,6 @@
 # Boarding House Management – Frontend
 
-Frontend của hệ thống quản lý nhà trọ Nhóm 13.
+Frontend của hệ thống quản lý nhà trọ Nhóm 12.
 
 ## Công nghệ
 

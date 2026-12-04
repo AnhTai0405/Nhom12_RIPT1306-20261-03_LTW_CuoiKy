@@ -4,7 +4,7 @@
 ## 1. Module Information
 
 - Project: Boarding House Management
-- Team: Nhóm 13
+- Team: Nhóm 12
 - Module: A2 - Tenant & Contract Management
 - Branch: feature/a-core
 - Database: MongoDB Atlas

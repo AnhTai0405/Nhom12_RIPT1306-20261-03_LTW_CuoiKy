@@ -21,7 +21,7 @@ export default function GuestLayout() {
       </main>
 
       <footer className="app-footer">
-        © 2026 - Boarding House Management - Nhóm 13
+        © 2026 - Boarding House Management - Nhóm 12
       </footer>
     </div>
   );

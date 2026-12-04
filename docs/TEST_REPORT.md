@@ -490,6 +490,6 @@ chốt phiên bản và nghiệm thu cuối cùng.
 
 ---
 
-Boarding House Management – Nhóm 13
+Boarding House Management – Nhóm 12
 
 Học viện Công nghệ Bưu chính Viễn thông (PTIT).

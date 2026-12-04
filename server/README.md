@@ -1,6 +1,6 @@
 # Boarding House Management – Backend
 
-REST API của hệ thống quản lý nhà trọ Nhóm 13.
+REST API của hệ thống quản lý nhà trọ Nhóm 12.
 
 ## Công nghệ
 

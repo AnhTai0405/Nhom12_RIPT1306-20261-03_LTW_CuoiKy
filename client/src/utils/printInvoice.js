@@ -486,7 +486,7 @@ export default function printInvoice(invoice) {
     <footer class="footer">
       Hóa đơn được tạo từ hệ thống Boarding House Management
       <br />
-      Đồ án cuối kỳ Lập trình Web - Nhóm 13
+      Đồ án cuối kỳ Lập trình Web - Nhóm 12
     </footer>
   </main>
 </body>
