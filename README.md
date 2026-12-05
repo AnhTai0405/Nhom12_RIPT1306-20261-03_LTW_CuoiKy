@@ -29,7 +29,7 @@ Hệ thống phục vụ ba nhóm đối tượng:
 | Backend | https://boarding-house-nhom13-api.onrender.com |
 | API Base URL | https://boarding-house-nhom13-api.onrender.com/api |
 | Health Check | https://boarding-house-nhom13-api.onrender.com/api/health |
-| Repository | https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy |
+| Repository | https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy |
 
 Backend sử dụng Render Free nên có thể cần thời gian khởi động khi không có truy cập trong một khoảng thời gian.
 
@@ -216,7 +216,7 @@ erDiagram
 ## 7. Cấu trúc thư mục
 
 ```text
-Nhom12_LTW_CuoiKy/
+Nhom12_RIPT1306-20261-03_LTW_CuoiKy/
 ├── client/
 │   ├── public/
 │   ├── src/
@@ -270,8 +270,8 @@ Phiên bản môi trường phát triển đã ghi nhận:
 ### 9.1. Clone repository
 
 ```bash
-git clone https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy.git
-cd Nhom12_LTW_CuoiKy
+git clone https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy.git
+cd Nhom12_RIPT1306-20261-03_LTW_CuoiKy
 ```
 
 ### 9.2. Cài đặt dependencies

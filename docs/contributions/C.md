@@ -1,7 +1,7 @@
 # Tài liệu bàn giao Module C – Public, Contact, Tenant Portal, Maintenance, Upload và Theme
 
 - **Dự án:** Hệ thống quản lý nhà trọ (Đề 4 – Đồ án cuối kỳ Lập trình Web, PTIT)
-- **Nhóm:** Nhóm 12 | **Repository:** `Nhom12_LTW_CuoiKy`
+- **Nhóm:** Nhóm 12 | **Repository:** `Nhom12_RIPT1306-20261-03_LTW_CuoiKy`
 - **Nhánh phát triển:** `feature/c-tenant`
 - **Tỷ trọng phụ trách dự kiến:** 30% (Public Portal, Contact, Tenant Portal, Maintenance, Upload ảnh, ThemeContext, Xuất PDF hóa đơn)
 

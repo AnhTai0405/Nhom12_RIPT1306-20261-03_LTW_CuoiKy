@@ -546,28 +546,28 @@ Tài liệu: C.md
 ## 18. Liên kết minh chứng
 
 - Repository:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy
 
 - Branch Module A:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/tree/feature/a-core
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/tree/feature/a-core
 
 - Branch Rental Request:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/tree/feature/rental-request
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/tree/feature/rental-request
 
 - Pull Request #2:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/pull/2
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/pull/2
 
 - Pull Request #3:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/pull/3
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/pull/3
 
 - Pull Request #4:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/pull/4
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/pull/4
 
 - Pull Request #5:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/pull/5
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/pull/5
 
 - Pull Request #6:
-  https://github.com/AnhTai0405/Nhom12_LTW_CuoiKy/pull/6
+  https://github.com/AnhTai0405/Nhom12_RIPT1306-20261-03_LTW_CuoiKy/pull/6
 
 - [Authentication](../AUTHENTICATION.md)
 - [Tenant and Contract](../TENANT_CONTRACT.md)
